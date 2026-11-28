@@ -229,11 +229,11 @@ git merge --no-ff <branch> && git push           # マージして置き場所�
   メインのチェックアウトの `.claude/settings*.json` の編集
 
 許可ルールは前方一致で迂回できる**事故よけの保険で、境界そのものではない。** 境界は `ai-board card` の構造と手順書の決まりに置く。
-`main` には force push の禁止を入れることを勧める。カードの書き込みは CLI が `main` へ直接 push するので、PR 必須の保護は入れない（ADR 0021）。
+`main` と `ai-board-data` には force push の禁止を入れることを勧める。カードの書き込みは CLI が `ai-board-data` へ直接 push するので、`ai-board-data` には PR 必須の保護を入れない（ADR 0021・0022）。
 
 ### クラウドのセッション・Windows
 
-- クラウド: clone すればカードが見える（CLI が置き場所を fetch する）。カードの書き込みには、そのセッションから `main` へ push できる必要がある。まず `npm ci && npm run build` で `dist/` を作り、会話で `/loop 5m /board-loop` を回し、判断は会話で頼む。
+- クラウド: clone すればカードが見える（CLI が置き場所を fetch する）。カードの書き込みには、そのセッションから `ai-board-data` へ push できる必要がある。まず `npm ci && npm run build` で `dist/` を作り、会話で `/loop 5m /board-loop` を回し、判断は会話で頼む。
   GraphQL が 403 になる（`gh pr` が動かない）ので、手順書は `ai-board pr ...` を使う。ブランチを消せないので「Automatically delete head branches」を有効にしておく
 - Windows: Git Bash で回せる（PowerShell / cmd は想定しない）。`jq` の代わりに `status --json --only` を使い、改行は `.gitattributes` で LF に揃える。テストは Windows を対象にしていない
 
@@ -245,7 +245,7 @@ git merge --no-ff <branch> && git push           # マージして置き場所�
 
 ## 別のリポジトリへカードを移す
 
-カードは `main` の `.ai-board/` にあるので fork には付いてくるが、`pr` が元のリポジトリを指し、判断の履歴も元のリポジトリのものである。
+カードは専用ブランチ `ai-board-data` の `.ai-board/` にあり、fork（「Copy the `main` branch only」を外したとき）に付いてくることがあるが、`pr` が元のリポジトリを指し、判断の履歴も元のリポジトリのものである。
 新しく始めるときは、元のカードを `card export` でファイルにして、移す先で `store init` の後に `card seed` で起票し直す。
 
 ```bash

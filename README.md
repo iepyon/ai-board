@@ -34,13 +34,13 @@ AI の手にはコマンドが無く、チャットで頼むだけになる。
 - Node 24 以上と git
 - GitHub の CLI（`gh`）。`gh auth login` でログインしておく。ai-board はアクセストークンを受け取らず、PR の問い合わせを `gh api` に任せる
 - Claude Code（チャットで頼むときと、AI の手を進めるときに使う）。clone の根で開く。AI の手は auto モードで回す前提で、権限の確認が毎回出ると手が止まる（[リファレンス](docs/reference.md#ループの許可ルール)）
-- ボードを使う全員が、自分の fork（か共有のリポジトリ）の `main` に直接 push できること。カードは `main` の `.ai-board/` に置き、CLI が書き込みのたびに push する
+- ボードを使う全員が、自分の fork（か共有のリポジトリ）の `ai-board-data` に直接 push できること。カードは専用ブランチ `ai-board-data` の `.ai-board/` に置き、CLI が書き込みのたびに push する
 
 ### fork して clone する
 
 GitHub でこのリポジトリを fork する。
-fork の画面の「Copy the `main` branch only」は入れたままでよい（カードは `main` の `.ai-board/` に置く）。
-`main` に PR 必須のブランチ保護を入れない（CLI がカードの書き込みを直接 push するため）。force push の禁止は入れてよい。
+fork の画面の「Copy the `main` branch only」は入れたままでよい（カードの置き場所 `ai-board-data` は、あとで `store init` が自分の fork に作る）。
+`ai-board-data` に PR 必須のブランチ保護を入れない（CLI がカードの書き込みを直接 push するため）。force push の禁止は入れてよい。`main` は普通の PR 運用でよい。
 
 ```bash
 git clone https://github.com/<you>/ai-board.git
@@ -141,7 +141,7 @@ AI 作業中 (0)
 node dist/cli.js store seed   # 既定は .ai-board/seed/。既にある ID は飛ばす
 ```
 
-起票したカードは、`.ai-board/seed/order.txt` の順（書いていない題材はその後にファイル名の順）でアイデアの列の末尾に付く。起票は `main` へのコミットとして push される。
+起票したカードは、`.ai-board/seed/order.txt` の順（書いていない題材はその後にファイル名の順）でアイデアの列の末尾に付く。起票は `ai-board-data` へのコミットとして push される。
 ターミナルの `status` はアイデアを出さないので（カードを入れても出力は変わらない）、入ったことは `node dist/cli.js card list`（10 件）か「ボードを見せて」で確かめる。
 研修の題材を増やすときは、`.ai-board/seed/` に `<id>.md`（frontmatter に `id` と `title`、本文は自由）を足し、並べたい位置に合わせて `order.txt` に ID を書く。
 
