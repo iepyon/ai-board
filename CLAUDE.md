@@ -18,6 +18,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ### 読む場所
 
 - 準備と最初のチケットの流れ（チュートリアル）: `README.md`
+- 受講者向けの手順書（fork して動かす・動作確認・つまずき・フィードバック）: `docs/handbook.md`
 - ステージの判定表・止まり・人の判断・計画ファイル・AI ループ・カードの移し方: `docs/reference.md`
 - 実装の細部: 各モジュールの先頭と関数の docstring
 - 仕様: `docs/specs/*/spec.md`、PR レビューだけに効く指示: `REVIEW.md`

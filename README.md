@@ -127,13 +127,13 @@ AI 作業中 (0)
 ```
 
 「GitHub: 接続済み」と出れば準備は済んでいる。カードが 0 枚なので、判断待ちも AI 作業中も 0 になる。
-接続できないときは、その理由がこの行に出る（`gh auth login` 済みか、`config.yaml` の `github.repository` が自分の fork かを確かめる。つまずきの一覧は [`docs/verification.md`](docs/verification.md#トラブルシュート)）。
+接続できないときは、その理由がこの行に出る（`gh auth login` 済みか、`config.yaml` の `github.repository` が自分の fork かを確かめる。つまずきの一覧は [`docs/handbook.md`](docs/handbook.md#つまずいたとき)）。
 
 ## 2. カードを入れる
 
 ### 最初のアイデアカードを入れる
 
-`.ai-board/seed/` に、このチュートリアルの題材のカード（`status-stage-counts`）と、ai-board 自身のアイデアのカード 9 枚（計 10 枚）が置いてある。
+`.ai-board/seed/` に、このチュートリアルの題材のカード（`status-stage-counts`）と、ai-board 自身のアイデアのカード 10 枚（計 11 枚）が置いてある。
 
 > 最初のアイデアカードを入れて
 
