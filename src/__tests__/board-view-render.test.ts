@@ -2,6 +2,7 @@ import { mkdtempSync, realpathSync, readFileSync, rmSync, symlinkSync } from 'no
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { runInNewContext } from 'node:vm';
 import { describe, expect, it } from 'vitest';
 import { describeForge, describeLoop, describeNext } from '../board/presenters/status-describe.js';
 import { STAGE_LABELS } from '../shared/stage-labels.js';
@@ -46,6 +47,65 @@ async function loadRender(): Promise<RenderModule> {
   // 変数で渡すと tsc は .mjs の型を探さない
   const specifier = new URL('render.mjs', SKILL_DIR).href;
   return (await import(specifier)) as RenderModule;
+}
+
+/** 描画の JS が組み立てる要素（偽の DOM の 1 つ） */
+interface FakeElement {
+  tagName: string;
+  className: string;
+  textContent: string;
+  children: FakeElement[];
+  attributes: Record<string, string>;
+  [key: string]: unknown;
+}
+
+function fakeElement(tagName: string): FakeElement {
+  const node: FakeElement = {
+    tagName,
+    className: '',
+    textContent: '',
+    children: [],
+    attributes: {},
+    append(...nodes: FakeElement[]) {
+      node.children.push(...nodes);
+    },
+    setAttribute(name: string, value: string) {
+      node.attributes[name] = value;
+    },
+    remove() {},
+  };
+  return node;
+}
+
+/**
+ * 出力の HTML の最後の `<script>` を、描画に要る分だけの偽の `document` の上で走らせ、`#board` の要素を返す。
+ * vitest の環境は node で DOM が無いため、描画の JS が使う操作（createElement / getElementById / append など）だけを持つ
+ */
+function runPageScript(html: string): FakeElement {
+  const start = html.lastIndexOf('<script>') + '<script>'.length;
+  const script = html.slice(start, html.indexOf('</script>', start));
+  const board = fakeElement('main');
+  const document = {
+    createElement: fakeElement,
+    getElementById: (id: string) => (id === 'board' ? board : fakeElement('p')),
+  };
+  runInNewContext(script, { document });
+  return board;
+}
+
+function findAll(
+  node: FakeElement | undefined,
+  match: (node: FakeElement) => boolean
+): FakeElement[] {
+  if (node === undefined) return [];
+  return [
+    ...(match(node) ? [node] : []),
+    ...node.children.flatMap((child) => findAll(child, match)),
+  ];
+}
+
+function textOf(node: FakeElement): string {
+  return node.textContent + node.children.map(textOf).join('');
 }
 
 const helpers = { describeForge, describeLoop, describeNext, stageLabels: STAGE_LABELS };
@@ -171,6 +231,29 @@ describe('board-view の render.mjs', () => {
     // ブラウザは文字コードの宣言を先頭の 1024 バイトの中でしか探さない
     const head = Buffer.from(html, 'utf-8').subarray(0, 1024).toString('utf-8');
     expect(head).toContain('<meta charset="utf-8">');
+  });
+
+  it('アイデアを判断待ちと同じ箱で描き、区切り線より下の箱だけを薄く見せる', async () => {
+    const { buildPageData, renderHtml } = await loadRender();
+    const html = renderHtml(TEMPLATE, buildPageData(report(), helpers));
+    const root = runPageScript(html);
+
+    const list = findAll(root, (node) => node.tagName === 'ol')[0];
+    expect(list?.className).toBe('ideas');
+    const rows = (list?.children ?? []).map((row) => ({
+      classes: row.className.split(' ').sort(),
+      text: textOf(row),
+    }));
+    expect(rows).toEqual([
+      { classes: ['card', 'idea'], text: '次にやるnext-one' },
+      { classes: ['divider'], text: 'ここから下はあとで考える' },
+      { classes: ['card', 'idea', 'later'], text: '後でlater-one' },
+    ]);
+    const firstIdea = list?.children[0];
+    expect(findAll(firstIdea, (node) => node.className === 'title').map(textOf)).toEqual([
+      '次にやる',
+    ]);
+    expect(findAll(firstIdea, (node) => node.className === 'id').map(textOf)).toEqual(['next-one']);
   });
 
   it('ひな形に印が無ければ誤りにする', async () => {
