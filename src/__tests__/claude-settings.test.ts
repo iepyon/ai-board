@@ -59,10 +59,12 @@ describe('.claude/settings.json の許可ルール', () => {
     }
   });
 
-  it('deny にデータのワークツリーの編集と設定の編集がある', () => {
+  it('deny に置き場所のファイルの編集と設定の編集がある', () => {
     for (const rule of [
-      'Edit(/.ai-board/data/**)',
-      'Edit(**/.ai-board/data/**)',
+      'Edit(**/.ai-board/cards/*/card.md)',
+      'Edit(**/.ai-board/cards/*/log/**)',
+      'Edit(**/.ai-board/order.yaml)',
+      'Edit(**/.ai-board/board.yaml)',
       'Edit(/.claude/settings*.json)',
     ]) {
       expect(perms.deny).toContain(rule);
@@ -75,8 +77,8 @@ describe('.claude/settings.json の許可ルール', () => {
   });
 
   it.each([
-    'git push origin ai-board/data',
-    'git -C /repo push origin HEAD:ai-board/data',
+    'git push origin ai-board-data',
+    'git -C /repo push origin HEAD:ai-board-data',
     'git push origin main',
     'git push -u origin main',
     'git push origin HEAD:main',
