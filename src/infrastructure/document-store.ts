@@ -75,8 +75,16 @@ export function isCollection(value: string): value is Collection {
   return (COLLECTIONS as readonly string[]).includes(value);
 }
 
-/** 置き場所の形の版。`board/meta` の `version` に持つ */
-export const STORE_VERSION = 3;
+/**
+ * 置き場所の形の版。`board/meta` の `version` に持つ。
+ *
+ * 4: カードの `card.md` に種類（`category`）を足した。版 3 の CLI はこの項目を知らず、カードを書き直すと消すので、
+ *    版を上げて読ませない。カードの中身は版 3 のまま読めるので、版 3 の置き場所は `ai-board store upgrade` で版の印だけを書き換える
+ */
+export const STORE_VERSION = 4;
+
+/** `ai-board store upgrade` が今の版へ上げられる版。中身を書き換えずに読めるものだけを並べる */
+export const UPGRADABLE_STORE_VERSIONS: readonly number[] = [3];
 export const META_COLLECTION: Collection = 'board';
 export const META_ID = 'meta';
 

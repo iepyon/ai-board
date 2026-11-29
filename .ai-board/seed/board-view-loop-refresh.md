@@ -1,6 +1,7 @@
 ---
 id: board-view-loop-refresh
 title: ユーザは、ボードのページを頼み直さなくても、ループが進むたびに最新の状態で開きたい
+category: board
 ---
 
 ## アイデア

@@ -416,7 +416,7 @@ describe('ai-board status --json', () => {
 
   it('アイデアの表の並びを、区切り線を 1 行として ideaRows の順に出す', async () => {
     await writeCard('first', 'rank: 100\n');
-    await writeCard('third', 'rank: 300\n');
+    await writeCard('third', 'rank: 300\ncategory: harness\n');
     await writeCard('second', 'rank: 200\n');
     await writeCard('started', "startedAt: '2026-10-22T00:00:00.000Z'\nrank: 50\n");
     await inStore(() => createCardDependencies(store).ideaDividerRepository.set(250));
@@ -424,11 +424,13 @@ describe('ai-board status --json', () => {
     const report = await runJson();
 
     expect(report.ideas).toEqual([
-      { id: 'first', title: 'first のタイトル' },
-      { id: 'second', title: 'second のタイトル' },
+      { id: 'first', title: 'first のタイトル', category: null },
+      { id: 'second', title: 'second のタイトル', category: null },
       { divider: true },
-      { id: 'third', title: 'third のタイトル' },
+      { id: 'third', title: 'third のタイトル', category: 'harness' },
     ]);
+    expect(report.cards.find((card) => card.id === 'third')?.category).toBe('harness');
+    expect(report.cards.find((card) => card.id === 'first')?.category).toBeNull();
   });
 
   it('区切り線が未設定なら末尾に置く', async () => {
@@ -436,7 +438,10 @@ describe('ai-board status --json', () => {
 
     const report = await runJson();
 
-    expect(report.ideas).toEqual([{ id: 'only', title: 'only のタイトル' }, { divider: true }]);
+    expect(report.ideas).toEqual([
+      { id: 'only', title: 'only のタイトル', category: null },
+      { divider: true },
+    ]);
   });
 
   it('GitHub が使えないときは接続状態に理由を載せ、次の一手を出さない', async () => {

@@ -6,6 +6,7 @@ import type { Card } from '../models/card.js';
 import type { CardUsecaseError } from '../errors/card-errors.js';
 import { serializeCard } from '../repositories/card-markdown.js';
 import { isReviewGate, REVIEW_GATES, type ReviewGate } from '../models/review.js';
+import { CARD_CATEGORIES, isCardCategory, type CardCategory } from '../models/category.js';
 import { describeStoreError } from '../../infrastructure/store-messages.js';
 import { describeCardError } from '../presenters/card-messages.js';
 import {
@@ -41,15 +42,17 @@ export const CARD_USAGE = `使い方: ai-board card <command> [--root <path>]
 Commands:
   list                     カードの一覧を JSON で出す（本文を除く。並び順は rank 順）
   show <id>                カードを Markdown（frontmatter + 本文）で出す
-  create --title <t> [--id <id>]
-                           アイデアカードを作る。本文は標準入力から読む（任意）
+  create --title <t> [--id <id>] [--category <c>]
+                           アイデアカードを作る。本文は標準入力から読む（任意）。
+                           --category は種類（board = ボード改修 / harness = ハーネス整備 /
+                           refactor = リファクタリング）
   seed --from <dir>        <dir> の *.md（show と同じ形）のうち、まだ無いカードだけを
-                           アイデアカードとして作る。既にある ID は飛ばす。読むのは id・title・本文だけ。
+                           アイデアカードとして作る。既にある ID は飛ばす。読むのは id・title・category・本文だけ。
                            1 つでも読めないファイルがあれば 1 枚も作らない。
                            <dir>/order.txt（1 行 1 ID）があればその順に、無い分はファイル名の順に作る
                            （アイデアはこの順に並ぶ）
   export --to <dir> [--started]
-                           カードを seed が読む形（<id>.md。id・title・本文だけで、## レビュー を除く）で
+                           カードを seed が読む形（<id>.md。id・title・category・本文だけで、## レビュー を除く）で
                            <dir> に書き出す。別のリポジトリのボードへ移すときに使う。中止のカードは書き出さない。
                            既定は着手していないカードだけで、--started で着手済みのカードも足す
                            （ブランチか PR のあるカードは着手済みとみなす）。
@@ -57,6 +60,7 @@ Commands:
   body <id>                本文を標準入力の内容に差し替える
                            （## レビュー のエントリが変わる差し替えは拒否する）
   branch <id> <name>       ブランチを紐付ける。--clear で外す
+  category <id> <c>        種類（board / harness / refactor）を付ける。--clear で外す
   submit <id> [--gate plan] [--resubmit] [--reason <text>]
                            ## レビュー に提出（--resubmit で再提出）を追記する
                            （--gate はどのゲートへの提出か。plan だけで、既定も plan。
@@ -106,7 +110,15 @@ export interface CardCliDependencies extends CardCliParts {
 
 type Handler = (args: ParsedArgs, deps: CardCliDependencies, io: CardCliIo) => Promise<number>;
 
-const VALUE_FLAGS = new Set(['--title', '--id', '--reason', '--from', '--to', '--gate']);
+const VALUE_FLAGS = new Set([
+  '--title',
+  '--id',
+  '--reason',
+  '--from',
+  '--to',
+  '--gate',
+  '--category',
+]);
 
 const HANDLERS: Readonly<Record<string, Handler>> = {
   list: runList,
@@ -116,6 +128,7 @@ const HANDLERS: Readonly<Record<string, Handler>> = {
   export: runExport,
   body: runBody,
   branch: runBranch,
+  category: runCategory,
   submit: runSubmit,
   hold: runHold,
 };
@@ -220,6 +233,11 @@ async function runCreate(
     return 1;
   }
 
+  const categoryFlag = args.flags.get('--category');
+  const category =
+    categoryFlag === undefined ? null : parseCategory(categoryFlag, io, '--category');
+  if (category === undefined) return 1;
+
   const id = args.flags.get('--id');
   const body = await io.readStdin();
   const createdAt = io.now();
@@ -229,6 +247,7 @@ async function runCreate(
       title: title.trim(),
       id: typeof id === 'string' ? id : undefined,
       body: body ?? undefined,
+      category,
       createdAt,
     }),
     io
@@ -302,6 +321,7 @@ async function runSeed(
       title: card.title,
       id: card.id,
       body: card.body,
+      category: card.category,
       createdAt,
     });
 
@@ -392,6 +412,42 @@ async function runBranch(
   }
 
   return report(await deps.writes.linkBranch({ id, branch: clear ? null : (name ?? null) }), io);
+}
+
+/**
+ * 種類を付ける / 外す。種類は人の判断ではないので、AI の口から書いてよい（`## レビュー` には何も足さない）。
+ */
+async function runCategory(
+  args: ParsedArgs,
+  deps: CardCliDependencies,
+  io: CardCliIo
+): Promise<number> {
+  const id = requireCardId(args, io);
+  if (id === null) return 1;
+
+  const clear = args.flags.get('--clear') === true;
+  const value = args.positionals[1];
+
+  if (clear === (value !== undefined)) {
+    io.stderr('種類か --clear のどちらか一方を指定してください\n');
+    return 1;
+  }
+
+  const category = clear ? null : parseCategory(value ?? '', io, '種類');
+  if (category === undefined) return 1;
+
+  return report(await deps.writes.setCategory({ id, category }), io);
+}
+
+/** 種類の値を読む。一覧の外なら理由を出して undefined */
+function parseCategory(
+  value: string | true,
+  io: CardCliIo,
+  label: string
+): CardCategory | undefined {
+  if (typeof value === 'string' && isCardCategory(value)) return value;
+  io.stderr(`${label} には ${CARD_CATEGORIES.join(' / ')} のどれかを指定してください\n`);
+  return undefined;
 }
 
 /**

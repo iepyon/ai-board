@@ -1,6 +1,7 @@
 import { ok, err, type Result } from '../../../shared/result.js';
 import { CardIdSchema, slugify, type CardId } from '../../../shared/schemas/common.js';
 import type { Card } from '../../models/card.js';
+import type { CardCategory } from '../../models/category.js';
 import type { CardRepository } from '../../repositories/card.repository.js';
 import type { CreateCardError } from '../../errors/card-errors.js';
 
@@ -13,6 +14,8 @@ export interface CreateCardInput {
   /** 省略時は title から slug を生成する */
   readonly id?: string | undefined;
   readonly body?: string | undefined;
+  /** 種類。省略時は付けない（null） */
+  readonly category?: CardCategory | null | undefined;
   readonly createdAt: Date;
 }
 
@@ -33,6 +36,7 @@ export function createCreateCardCommand(cardRepository: CardRepository): CreateC
       skipGates: [],
       branch: null,
       pr: null,
+      category: input.category ?? null,
       rank: null,
       body: input.body ?? '',
     };

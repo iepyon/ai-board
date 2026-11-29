@@ -11,6 +11,7 @@ import type {
 import type { CreateCardCommand, CreateCardInput } from './create-card.command.js';
 import type { UpdateCardBodyCommand, UpdateCardBodyInput } from './update-card-body.command.js';
 import type { LinkCardBranchCommand, LinkCardBranchInput } from './link-card-branch.command.js';
+import type { SetCardCategoryCommand, SetCardCategoryInput } from './set-card-category.command.js';
 import type { SubmitReviewCommand, SubmitReviewCommandInput } from './submit-review.command.js';
 import type { HoldReviewCommand, HoldReviewCommandInput } from './hold-review.command.js';
 import { transactCardWrite } from './transact-card-write.js';
@@ -22,7 +23,7 @@ import { transactCardWrite } from './transact-card-write.js';
 /**
  * `ai-board card` が書き込みに使う口。どれも書き込みの 1 操作（`transactCardWrite`）として、置き場所にコミットする。
  *
- * AI に許す書き込み（起票・本文・ブランチの紐付け・提出 / 再提出・保留）だけを並べる。
+ * AI に許す書き込み（起票・本文・ブランチの紐付け・種類・提出 / 再提出・保留）だけを並べる。
  * 人の判断（承認 / 差し戻し / 中止の追記、`startedAt` / `skipGates` / `rank` の書き換え）を書く口は、ここに置かない。
  * 失敗には、usecase のエラーに加えて、リポジトリの拒否と `transact` の失敗（`CardWriteFailure`）が入る。
  */
@@ -30,6 +31,7 @@ export interface CardWriteCommands {
   readonly create: (input: CreateCardInput) => Promise<Result<Card, CreateCardError>>;
   readonly replaceBody: (input: UpdateCardBodyInput) => Promise<Result<Card, UpdateCardBodyError>>;
   readonly linkBranch: (input: LinkCardBranchInput) => Promise<Result<Card, UpdateCardError>>;
+  readonly setCategory: (input: SetCardCategoryInput) => Promise<Result<Card, UpdateCardError>>;
   readonly submit: (input: SubmitReviewCommandInput) => Promise<Result<Card, SubmitReviewError>>;
   readonly hold: (input: HoldReviewCommandInput) => Promise<Result<Card, HoldReviewError>>;
 }
@@ -39,6 +41,7 @@ export interface CardWriteUsecases {
   readonly createCardCommand: CreateCardCommand;
   readonly updateCardBodyCommand: UpdateCardBodyCommand;
   readonly linkCardBranchCommand: LinkCardBranchCommand;
+  readonly setCardCategoryCommand: SetCardCategoryCommand;
   readonly submitReviewCommand: SubmitReviewCommand;
   readonly holdReviewCommand: HoldReviewCommand;
 }
@@ -69,6 +72,13 @@ export function createCardWriteCommands(
         store,
         input.branch === null ? `${input.id} のブランチを外す` : `${input.id} にブランチを紐付ける`,
         () => usecases.linkCardBranchCommand(input)
+      ),
+
+    setCategory: (input) =>
+      transactCardWrite(
+        store,
+        input.category === null ? `${input.id} の種類を外す` : `${input.id} に種類を付ける`,
+        () => usecases.setCardCategoryCommand(input)
       ),
 
     submit: (input) =>

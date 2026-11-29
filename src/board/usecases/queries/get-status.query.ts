@@ -62,7 +62,9 @@ function buildStatusReport(board: Board, now: Date): StatusReport {
     })),
     cards,
     ideas: ideaRows(sections.idea, board.ideaDivider).map((row) =>
-      row.kind === 'card' ? { id: row.card.id, title: row.card.title } : { divider: true }
+      row.kind === 'card'
+        ? { id: row.card.id, title: row.card.title, category: row.card.category }
+        : { divider: true }
     ),
     forge: board.forge,
     loop: board.loop,

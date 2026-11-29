@@ -1,18 +1,19 @@
 # store seed / card seed が起票する順（1 行 1 ID）。アイデアの列はこの順に並ぶ。
 # ここに無い題材は、この後にファイル名の順で続く。
+# 2026-11-29 の置き場所のアイデアの並び。区切り線は書けないので、入れ直した後に
+# ai-board decide move-divider --after board-events --before decision-notify で置き直す。
+# 各ファイルの category: board = ボード改修 / harness = ハーネス整備 / refactor = リファクタリング
 
-# ボードのページの見た目の小さな修正
-board-view-idea-cards
+board-view-idea-link
 board-view-wait-accent
-board-view-title-link
-board-view-relative-time
-
 board-view-loop-refresh
+restore-ci
 board-events
 decision-notify
+board-view-title-link
+board-view-relative-time
 refactor-cli-usecase-entry
 retro-decisions
 status-stage-counts
-
-# 画面（閲覧専用）
 web-readonly-viewer
+new-review

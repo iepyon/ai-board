@@ -213,6 +213,58 @@ describe('runCardCli', () => {
     expect(stderr).toContain('既にあります');
   });
 
+  it('create --category は種類を付けて起票し、show の frontmatter に出す', async () => {
+    expect(await run(['create', '--title', 'x', '--id', 't1', '--category', 'harness'])).toBe(0);
+
+    expect((await deps.cards.cardRepository.findById('t1' as CardId))?.category).toBe('harness');
+    stdout = '';
+    expect(await run(['show', 't1'])).toBe(0);
+    expect(stdout).toContain('category: harness');
+  });
+
+  it('create は --category が無ければ種類を付けない', async () => {
+    expect(await run(['create', '--title', 'x', '--id', 't1'])).toBe(0);
+    expect((await deps.cards.cardRepository.findById('t1' as CardId))?.category).toBeNull();
+  });
+
+  it('create は一覧に無い種類を拒み、カードを作らない', async () => {
+    const commits = originLog().length;
+
+    expect(await run(['create', '--title', 'x', '--id', 't2', '--category', 'docs'])).toBe(1);
+    expect(stderr).toContain(
+      '--category には board / harness / refactor のどれかを指定してください'
+    );
+    expect(await deps.cards.cardRepository.findById('t2' as CardId)).toBeNull();
+    expect(originLog()).toHaveLength(commits);
+  });
+
+  it('category は種類を付け、--clear で外す。## レビュー と着手は変えない', async () => {
+    await seed('a', '## アイデア\nメモ\n\n## レビュー\n\n### 2026-09-20T00:00:00.000Z plan 提出\n');
+    await start('a');
+    const before = await deps.cards.cardRepository.findById('a' as CardId);
+
+    expect(await run(['category', 'a', 'refactor'])).toBe(0);
+    const after = await deps.cards.cardRepository.findById('a' as CardId);
+    expect(after?.category).toBe('refactor');
+    expect(after?.body).toBe(before?.body);
+    expect(after?.startedAt).toBe(before?.startedAt);
+    expect(originLog()[0]).toBe('a に種類を付ける');
+
+    expect(await run(['category', 'a', '--clear'])).toBe(0);
+    expect((await deps.cards.cardRepository.findById('a' as CardId))?.category).toBeNull();
+    expect(originLog()[0]).toBe('a の種類を外す');
+  });
+
+  it('category は種類と --clear のどちらか一方で、一覧にある値でなければ 1', async () => {
+    await seed('a');
+    expect(await run(['category', 'a'])).toBe(1);
+    expect(await run(['category', 'a', 'board', '--clear'])).toBe(1);
+    expect(await run(['category', 'a', 'docs'])).toBe(1);
+    expect(stderr).toContain('種類 には board / harness / refactor のどれかを指定してください');
+    expect(await run(['category', 'missing', 'board'])).toBe(1);
+    expect((await deps.cards.cardRepository.findById('a' as CardId))?.category).toBeNull();
+  });
+
   it('body はレビューログを保ったまま本文を差し替える', async () => {
     await seed('a', '## 探索メモ\n古い\n\n## レビュー\n\n### 2026-09-20T00:00:00.000Z plan 提出\n');
 
@@ -588,14 +640,14 @@ describe('runCardCli と置き場所', () => {
 
   it('置き場所の形の版がこの CLI と違えば、list は読まずに 1 にする', async () => {
     await deps.store.transact('版を上げる', () => {
-      deps.store.set('board', 'meta', { version: 4 });
+      deps.store.set('board', 'meta', { version: 5 });
       return Promise.resolve(ok(undefined));
     });
     deps = cliDeps(fixture.open());
 
     expect(await run(['list'])).toBe(1);
     expect(stdout).toBe('');
-    expect(stderr).toContain('形の版（4）');
+    expect(stderr).toContain('形の版（5）');
   });
 
   it('引数の誤りでは、置き場所に触らない', async () => {
@@ -641,6 +693,22 @@ describe('runCardCli seed', () => {
       created: NOW.toISOString(),
     });
     expect(parseReviewLog(a?.body ?? '')).toEqual([]);
+  });
+
+  it('category を読んで種類を付けて起票する。書いていなければ付けない', async () => {
+    seedFiles = ok([seedFile('a.md', 'id: a\ntitle: 題材 A\ncategory: harness'), B]);
+
+    expect(await run(['seed', '--from', 'cards'])).toBe(0);
+    expect((await deps.cards.cardRepository.findById('a' as CardId))?.category).toBe('harness');
+    expect((await deps.cards.cardRepository.findById('b' as CardId))?.category).toBeNull();
+  });
+
+  it('一覧に無い category のファイルがあれば 1 枚も起票しない', async () => {
+    seedFiles = ok([seedFile('a.md', 'id: a\ntitle: 題材 A\ncategory: docs'), B]);
+
+    expect(await run(['seed', '--from', 'cards'])).toBe(1);
+    expect(stderr).toContain('a.md: category が不正です: docs');
+    expect(await deps.cards.cardRepository.findById('b' as CardId)).toBeNull();
   });
 
   it('既にある ID は飛ばし、2 回目は置き場所にコミットしない', async () => {
@@ -775,6 +843,20 @@ describe('runCardCli export', () => {
     expect(files[0]?.content).toBe(
       '---\nid: started\ntitle: started\n---\n\n## アイデア\n着手済み\n\n## 探索メモ\nメモ\n'
     );
+  });
+
+  it('種類のあるカードは frontmatter に category を書き、seed で読み戻せる', async () => {
+    await seed('idea', '## アイデア\nまだ');
+    expect(await run(['category', 'idea', 'board'])).toBe(0);
+
+    stdout = '';
+    expect(await run(['export', '--to', 'out'])).toBe(0);
+    expect(written?.files).toEqual([
+      {
+        name: 'idea.md',
+        content: '---\nid: idea\ntitle: idea\ncategory: board\n---\n\n## アイデア\nまだ\n',
+      },
+    ]);
   });
 
   it('同じ名前のファイルがあって書けなければ 1 で、理由を出す', async () => {

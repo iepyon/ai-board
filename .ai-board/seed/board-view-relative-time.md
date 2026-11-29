@@ -1,6 +1,7 @@
 ---
 id: board-view-relative-time
 title: ユーザは、ボードのページが何分前の写しかを、開いたときにすぐ知りたい
+category: board
 ---
 
 ## アイデア

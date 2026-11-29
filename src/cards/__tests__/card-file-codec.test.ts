@@ -36,6 +36,7 @@ describe('cardFileCodec', () => {
       skipGates: [],
       branch: null,
       pr: null,
+      category: 'harness',
       body: '## アイデア\n\n本文',
     };
     const file = cardFileCodec.toFile('cards', 'idea-a', data);

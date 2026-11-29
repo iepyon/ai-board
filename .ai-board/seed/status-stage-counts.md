@@ -1,6 +1,7 @@
 ---
 id: status-stage-counts
 title: ユーザは、status で列ごとの枚数を見たい
+category: board
 ---
 
 ## アイデア

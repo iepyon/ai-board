@@ -1,6 +1,7 @@
 ---
 id: decision-notify
 title: ユーザは、カードが判断待ちに入ったら、スマホへの通知ですぐ気付きたい
+category: board
 ---
 
 ## アイデア

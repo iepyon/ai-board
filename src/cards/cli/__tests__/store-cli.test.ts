@@ -42,6 +42,7 @@ afterEach(() => {
 function deps(): StoreCliDependencies {
   return {
     initialize: () => store.initialize(initialDocuments()),
+    upgrade: () => store.upgrade(),
     runSeed: (dir) => {
       seedCalls.push(dir);
       return Promise.resolve(0);
@@ -91,10 +92,44 @@ describe('runStoreCli', () => {
     it('空の置き場所に形の版を書いて push し、2 度目は拒む', async () => {
       expect(await run(['init'])).toBe(0);
       expect(fixture.files()).toEqual(['.ai-board/board.yaml']);
-      expect(fixture.show('.ai-board/board.yaml')).toBe('version: 3\n');
+      expect(fixture.show('.ai-board/board.yaml')).toBe('version: 4\n');
 
       expect(await run(['init'])).toBe(1);
       expect(stderr).toContain('既に始まっています');
+    });
+  });
+
+  describe('upgrade', () => {
+    it('版 3 の置き場所の版の印だけを 4 に上げて push し、カードは変えない。2 度目は何も書かない', async () => {
+      await store.initialize([
+        { collection: 'board', id: 'meta', data: { version: 3 } },
+        { collection: 'cards', id: 'a', data: { id: 'a', title: 'A', body: '本文' } },
+      ]);
+      const card = fixture.show('.ai-board/cards/a/card.md');
+
+      expect(await run(['upgrade'])).toBe(0);
+      expect(stdout).toContain('置き場所の形の版を 4 に上げました');
+      expect(fixture.show('.ai-board/board.yaml')).toBe('version: 4\n');
+      expect(fixture.show('.ai-board/cards/a/card.md')).toBe(card);
+      expect(await store.check()).toEqual(ok(undefined));
+
+      const commits = fixture.commitSubjects().length;
+      expect(fixture.commitSubjects().at(-1)).toBe('chore(board): 置き場所の形の版を 4 に上げる');
+      stdout = '';
+      expect(await run(['upgrade'])).toBe(0);
+      expect(stdout).toContain('既にこの CLI の版です');
+      expect(fixture.commitSubjects()).toHaveLength(commits);
+    });
+
+    it('始まっていない・上げられない版の置き場所は 1 で、何も書かない', async () => {
+      expect(await run(['upgrade'])).toBe(1);
+      expect(stderr).toContain('store init');
+
+      await store.initialize([{ collection: 'board', id: 'meta', data: { version: 2 } }]);
+      stderr = '';
+      expect(await run(['upgrade'])).toBe(1);
+      expect(stderr).toContain('置き場所の形の版（2）');
+      expect(fixture.show('.ai-board/board.yaml')).toBe('version: 2\n');
     });
   });
 

@@ -24,8 +24,8 @@ describe('readSeedCards', () => {
     expect(result).toEqual({
       ok: true,
       value: [
-        { file: 'a.md', id: 'a', title: 'A', body: '## アイデア\nA の本文' },
-        { file: 'b.md', id: 'b', title: 'B', body: '## アイデア\n題材' },
+        { file: 'a.md', id: 'a', title: 'A', body: '## アイデア\nA の本文', category: null },
+        { file: 'b.md', id: 'b', title: 'B', body: '## アイデア\n題材', category: null },
       ],
     });
   });
@@ -45,7 +45,7 @@ describe('readSeedCards', () => {
 
     expect(result).toEqual({
       ok: true,
-      value: [{ file: 'a.md', id: 'a', title: 'A', body: '## アイデア\n題材' }],
+      value: [{ file: 'a.md', id: 'a', title: 'A', body: '## アイデア\n題材', category: null }],
     });
   });
 
@@ -125,6 +125,7 @@ describe('selectExportCards と toSeedFile', () => {
       skipGates: [],
       branch: null,
       pr: null,
+      category: null,
       rank: null,
       body: '## アイデア\n本文',
       ...overrides,
@@ -173,6 +174,7 @@ describe('selectExportCards と toSeedFile', () => {
       title: 'トークン: 更新 #1',
       startedAt: '2026-09-02T00:00:00.000Z',
       branch: 'feat/refresh-token',
+      category: 'refactor',
       body: '## アイデア\n本文\n\n## レビュー\n\n### 2026-09-20T00:00:00.000Z plan 承認\n\nよい\n\n## 探索メモ\nメモ',
     });
 
@@ -188,6 +190,7 @@ describe('selectExportCards と toSeedFile', () => {
           id: 'refresh-token',
           title: 'トークン: 更新 #1',
           body: '## アイデア\n本文\n\n## 探索メモ\nメモ',
+          category: 'refactor',
         },
       ],
     });
@@ -196,7 +199,7 @@ describe('selectExportCards と toSeedFile', () => {
   it('本文が空のカードも読み戻せる', () => {
     expect(readSeedCards([toSeedFile(card('empty', { body: '' }))])).toEqual({
       ok: true,
-      value: [{ file: 'empty.md', id: 'empty', title: 'empty の題', body: '' }],
+      value: [{ file: 'empty.md', id: 'empty', title: 'empty の題', body: '', category: null }],
     });
   });
 });

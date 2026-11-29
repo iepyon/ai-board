@@ -1,6 +1,7 @@
 ---
 id: board-view-wait-accent
 title: ユーザは、ボードのページで、判断待ちのカードをほかの区画のカードと一目で見分けたい
+category: board
 ---
 
 ## アイデア

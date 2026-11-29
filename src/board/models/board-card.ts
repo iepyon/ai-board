@@ -1,3 +1,4 @@
+import type { CardCategory } from '../../cards/models/category.js';
 import type { Stage } from '../../shared/schemas/common.js';
 import type { Card } from '../../cards/models/card.js';
 import type { GateState, ReviewEntry, ReviewGate, ReviewKind } from '../../cards/models/review.js';
@@ -84,6 +85,8 @@ export interface BoardCard {
   readonly skipGates: readonly ReviewGate[];
   readonly branch: string | null;
   readonly pr: number | null;
+  /** 種類（ボード改修 / ハーネス整備 / リファクタリング）。付いていなければ null。ステージの導出には使わない */
+  readonly category: CardCategory | null;
   /** 並び順。`cards` はこの実効値の順に並んで届く */
   readonly rank: number | null;
   /** `## レビュー` の節を除いた本文。判断は `reviews` で別に返す */
@@ -157,6 +160,7 @@ export function toBoardCard(
     skipGates: card.skipGates,
     branch: card.branch,
     pr: card.pr,
+    category: card.category,
     rank: card.rank,
     body: stripReviewSection(card.body),
     reviews: entries.map(toBoardCardReview),

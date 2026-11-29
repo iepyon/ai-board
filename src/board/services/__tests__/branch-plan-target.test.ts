@@ -13,6 +13,7 @@ function card(overrides: Partial<Card> = {}): Card {
     skipGates: [],
     branch: 'feat/a',
     pr: null,
+    category: null,
     rank: null,
     body: '',
     ...overrides,

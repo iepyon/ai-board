@@ -104,7 +104,7 @@ frontmatter の `skipGates` に `plan` を入れると、AI の 提出 / 再提�
 カードの正本は、置き場所のブランチ（既定は `origin` の `ai-board-data`。`.ai-board/config.yaml` の `store.remote` / `store.branch`。マージ済みの計画だけはコードの `store.planBranch`（既定 `main`）から読む）の `.ai-board/` のファイルにある（[ADR 0021](adr/0021-cards-as-markdown-on-main.md)）。
 
 ```
-.ai-board/board.yaml                              形の版
+.ai-board/board.yaml                              形の版（今は 4。版 3 の置き場所は `ai-board store upgrade` で上げる）
 .ai-board/order.yaml                              並び順とアイデアの区切り線
 .ai-board/cards/<id>/card.md                      カード（frontmatter と本文。`## レビュー` は持たない）
 .ai-board/cards/<id>/log/<時刻>.<gate>.<種別>.md  判断・着手 1 件（中身は理由）
@@ -127,6 +127,7 @@ startedAt: '2026-09-01T10:00:00.000Z' # 人が着手を指示した時刻
 skipGates: [] # 人が事前に見ないと宣言したゲート（plan）
 branch: feat/refresh-token
 pr: 42 # GitHub の PR 番号（branch から解決して書き戻す）
+category: board # 種類（board = ボード改修 / harness = ハーネス整備 / refactor = リファクタリング）。無ければ null
 rank: 1500 # 並び順。小さいほど上。並べ替えたときだけ書かれる
 ---
 
@@ -135,7 +136,9 @@ rank: 1500 # 並び順。小さいほど上。並べ替えたときだけ書か�
 ## レビュー
 ```
 
-エージェントは `ai-board card`（本文・ブランチ・提出・保留だけ。コマンドは `CLAUDE.md`）で、人は `ai-board decide` で書く。置き場所のファイルを直接書き換えない。
+エージェントは `ai-board card`（本文・ブランチ・種類・提出・保留だけ。コマンドは `CLAUDE.md`）で、人は `ai-board decide` で書く。置き場所のファイルを直接書き換えない。
+種類（`category`）は「誰のための変更か」で分ける表示のための項目で、人の判断ではないので AI も書ける（`card create --category`・`card category <id> <値>`、`--clear` で外す）。ステージの導出と次の一手には使わない。
+`status --json` の `cards[]` と `ideas[]` に出て、ボードのページ（`board-view`）はアイデアにラベルを出す（仕様は `docs/specs/card-category/spec.md`）。
 カードのブランチは置き場所のファイルを変えない。ループは push の前に `ai-board store check-branch <branch>` で確かめる（分岐点からの差分で見る）。
 
 ### 人の判断
@@ -206,11 +209,11 @@ git merge --no-ff <branch> && git push           # マージして置き場所�
 | `implement`   | 実装中で、止まっていない         | `next.step` の段を進める（下の表）                                                |
 | `fix-pr`      | PR中 で、人の指摘に応える番      | Ready のまま修正を push するか、直すものが無い理由を `ai-board pr comment` で返信 |
 
-| 計画の状態                         | `next.step` | すること                                                                                                  |
-| ---------------------------------- | ----------- | --------------------------------------------------------------------------------------------------------- |
-| 未チェックのタスクがある           | `task`      | 残りの節を上から倒し、節ごとにコミットする。倒しきったら同じ手のまま締めへ進む                            |
-| 全部倒れている / `## 締め` がある  | `close`     | 動かして確かめ、PR の本文に結果を書き、計画に `## 締め` の節を足して Ready にする                         |
-| 読めなかった                       | `null`      | ワークツリーで計画を読んで、上の表で段を決める                                                            |
+| 計画の状態                        | `next.step` | すること                                                                          |
+| --------------------------------- | ----------- | --------------------------------------------------------------------------------- |
+| 未チェックのタスクがある          | `task`      | 残りの節を上から倒し、節ごとにコミットする。倒しきったら同じ手のまま締めへ進む    |
+| 全部倒れている / `## 締め` がある | `close`     | 動かして確かめ、PR の本文に結果を書き、計画に `## 締め` の節を足して Ready にする |
+| 読めなかった                      | `null`      | ワークツリーで計画を読んで、上の表で段を決める                                    |
 
 - どの手も本筋のセッションが自分で進め、サブエージェントは立てない。AI レビューの段は無く、差分を見るのは PR中 の人である（[ADR 0011](adr/0011-loop-single-session.md)）
 - 止まっているカード・計画レビューのカードには触らない。GitHub に接続できないときは何もせずに止まる（`github:` が無い未設定のボードは止まらず、push と PR を飛ばし、締めの後のマージ待ちまで進む）
@@ -257,7 +260,7 @@ node dist/cli.js store init
 node dist/cli.js card seed --from ~/backlog
 ```
 
-- 書き出すファイルは `<id>.md` で、frontmatter の `id` と `title` と本文だけを持つ。本文の `## レビュー` は除く
+- 書き出すファイルは `<id>.md` で、frontmatter の `id` と `title`（種類があれば `category`）と本文だけを持つ。本文の `## レビュー` は除く
 - 着手・ブランチ・PR 番号・判断・並び順（`rank`）は移らない。移した先ではどれもアイデアの末尾に、`order.txt`（1 行 1 ID。書き出しには含まれないので、要れば手で書く）の順、無い分はファイル名の順で付く。並び順は `order.txt` か `decide move` で付け直す
 - 書き出す先に同じ名前のファイルが 1 つでもあれば 1 枚も書かない
 - `seed` は既にある ID を飛ばすので、何度走らせても重複しない

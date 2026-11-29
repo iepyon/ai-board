@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { compareStrings } from '../../shared/compare.js';
 import { ok, err, type Result } from '../../shared/result.js';
 import { CardIdSchema, type CardId, type PullRequestNumber } from '../../shared/schemas/common.js';
-import { CardFrontmatterSchema } from '../models/schemas/card.schema.js';
+import { CardFrontmatterSchema, invalidCategory } from '../models/schemas/card.schema.js';
 import type { Card } from '../models/card.js';
 import {
   isRetiredReviewGate,
@@ -31,7 +31,7 @@ import {
  * この形に写してから使う（`doc-card.repository.ts`）。
  *
  * ```
- * card.md                                 frontmatter（id, title, created, skipGates, branch, pr）と本文
+ * card.md                                 frontmatter（id, title, created, skipGates, branch, pr, category）と本文
  * log/<時刻>.<gate>.<種別>.md              判断 1 件。中身は理由の本文
  * order.yaml                              rank とアイデアの区切り線
  * ```
@@ -436,6 +436,7 @@ export function parseCardFile(id: string, raw: string): ParsedCardFile | null {
     skipGates: data['skipGates'],
     branch: data['branch'],
     pr: data['pr'],
+    category: data['category'],
   });
 
   if (!result.success) {
@@ -448,6 +449,11 @@ export function parseCardFile(id: string, raw: string): ParsedCardFile | null {
     warnCardFile(id, `frontmatter の id (${frontmatter.id}) がディレクトリ名と一致しません`);
     return null;
   }
+  if (invalidCategory(data['category'])) {
+    console.warn(
+      `[ai-board] ${CARDS_DIR}/${id}/${CARD_FILE} の category が不正です（${String(data['category'])}）。種類なしとして読みます`
+    );
+  }
 
   return {
     fields: {
@@ -457,6 +463,7 @@ export function parseCardFile(id: string, raw: string): ParsedCardFile | null {
       skipGates: frontmatter.skipGates,
       branch: frontmatter.branch,
       pr: frontmatter.pr as PullRequestNumber | null,
+      category: frontmatter.category,
     },
     body: stripReviewSection(parsed.content),
   };
@@ -471,6 +478,8 @@ export function serializeCardFile(fields: CardFileFields, body: string): string 
     skipGates: fields.skipGates,
     branch: fields.branch,
     pr: fields.pr,
+    // 種類の無いカードに null の行を足さない（種類を足す前のカードを保存し直しても差分を生まない。rank と同じ）
+    ...(fields.category === null ? {} : { category: fields.category }),
   };
   const normalized = trimNewlines(body);
 
@@ -721,6 +730,8 @@ export interface CardDocument {
   readonly skipGates: readonly string[];
   readonly branch: string | null;
   readonly pr: number | null;
+  /** 種類。無ければ項目ごと持たない（`card.md` に null の行を書かない） */
+  readonly category?: string;
   readonly body: string;
 }
 
@@ -732,6 +743,7 @@ function cardDocumentOf(fields: CardFileFields, body: string): CardDocument {
     skipGates: [...fields.skipGates],
     branch: fields.branch,
     pr: fields.pr,
+    ...(fields.category === null ? {} : { category: fields.category }),
     body: trimNewlines(body),
   };
 }
@@ -741,7 +753,7 @@ function cardDocumentOf(fields: CardFileFields, body: string): CardDocument {
  */
 export function cardMarkdownFromDocument(data: Readonly<Record<string, unknown>>): string {
   const frontmatter: Record<string, unknown> = {};
-  for (const key of ['id', 'title', 'created', 'skipGates', 'branch', 'pr']) {
+  for (const key of ['id', 'title', 'created', 'skipGates', 'branch', 'pr', 'category']) {
     if (data[key] !== undefined) frontmatter[key] = data[key];
   }
   const body = typeof data['body'] === 'string' ? trimNewlines(data['body']) : '';

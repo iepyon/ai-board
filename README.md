@@ -133,7 +133,7 @@ AI 作業中 (0)
 
 ### 最初のアイデアカードを入れる
 
-`.ai-board/seed/` に、このチュートリアルの題材のカード（`status-stage-counts`）と、ai-board 自身のアイデアのカード 10 枚（計 11 枚）が置いてある。
+`.ai-board/seed/` に、このチュートリアルの題材のカード（`status-stage-counts`）と、ai-board 自身のアイデアのカード 12 枚（計 13 枚）が置いてある。各ファイルの `category` が種類（`board` = ボード改修 / `harness` = ハーネス整備 / `refactor` = リファクタリング）で、ボードのページのアイデアにラベルとして出る。
 
 > 最初のアイデアカードを入れて
 
@@ -142,8 +142,8 @@ node dist/cli.js store seed   # 既定は .ai-board/seed/。既にある ID は�
 ```
 
 起票したカードは、`.ai-board/seed/order.txt` の順（書いていない題材はその後にファイル名の順）でアイデアの列の末尾に付く。起票は `ai-board-data` へのコミットとして push される。
-ターミナルの `status` はアイデアを出さないので（カードを入れても出力は変わらない）、入ったことは `node dist/cli.js card list`（10 件）か「ボードを見せて」で確かめる。
-研修の題材を増やすときは、`.ai-board/seed/` に `<id>.md`（frontmatter に `id` と `title`、本文は自由）を足し、並べたい位置に合わせて `order.txt` に ID を書く。
+ターミナルの `status` はアイデアを出さないので（カードを入れても出力は変わらない）、入ったことは `node dist/cli.js card list`（13 件）か「ボードを見せて」で確かめる。
+研修の題材を増やすときは、`.ai-board/seed/` に `<id>.md`（frontmatter に `id` と `title`、種類を付けるなら `category`、本文は自由）を足し、並べたい位置に合わせて `order.txt` に ID を書く。
 
 ### 新しくカードを書く
 

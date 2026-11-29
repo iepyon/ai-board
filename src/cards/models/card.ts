@@ -1,5 +1,6 @@
 import type { CardId, PullRequestNumber } from '../../shared/schemas/common.js';
 import type { ReviewGate } from './review.js';
+import type { CardCategory } from './category.js';
 
 // ============================================================
 // カード — アイデアから マージ済み までを貫く唯一の join テーブル
@@ -31,6 +32,8 @@ export interface Card {
   readonly skipGates: readonly ReviewGate[];
   readonly branch: string | null;
   readonly pr: PullRequestNumber | null;
+  /** 種類（ボード改修 / ハーネス整備 / リファクタリング）。null なら付いていない。表示のためだけで、ステージの導出には使わない */
+  readonly category: CardCategory | null;
   /**
    * 並び順。小さいほど上に並ぶ。null なら `created` のエポックミリ秒とみなす
    * （`services/card-order.ts`）。優先度は人の判断であり、エージェントは書かない。

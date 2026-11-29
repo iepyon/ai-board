@@ -48,6 +48,7 @@ function makeCard(overrides: Partial<Card> = {}): Card {
     skipGates: [],
     branch: null,
     pr: null,
+    category: null,
     rank: null,
     body: '## アイデア\n\nトークンを更新する。',
     ...overrides,
@@ -240,6 +241,31 @@ describe('assembleCard', () => {
     expect(stored.files.cardMd).not.toContain('startedAt');
     expect(stored.files.cardMd).not.toContain('rank');
     expect(stored.files.cardMd).not.toContain('## レビュー');
+  });
+
+  it('種類の無いカードの card.md に category の行を書かず、ある種類は書いて読み戻す', () => {
+    expect(serializeCardFile(makeCard(), '本文')).not.toContain('category');
+
+    const withCategory = serializeCardFile(makeCard({ category: 'harness' }), '本文');
+    expect(withCategory).toContain('category: harness');
+    expect(assembleCard(ID, { cardMd: withCategory, log: [] }, null)?.category).toBe('harness');
+    expect(assembleCard(ID, files([]), null)?.category).toBeNull();
+  });
+
+  it('一覧の外の category はカードを捨てずに null として読み、警告する', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const cardMd = serializeCardFile(makeCard(), '本文').replace(
+      '---\n\n',
+      'category: docs\n---\n\n'
+    );
+    expect(cardMd).toContain('category: docs');
+
+    const card = assembleCard(ID, { cardMd, log: [] }, null);
+
+    expect(card?.id).toBe(ID);
+    expect(card?.category).toBeNull();
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('category が不正です（docs）'));
+    warn.mockRestore();
   });
 
   it('判断のファイルを時刻の順に ## レビュー の節にして、本文の最後に付ける', () => {

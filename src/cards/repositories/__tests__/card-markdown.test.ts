@@ -21,6 +21,7 @@ function makeCard(overrides: Partial<Card> = {}): Card {
     skipGates: [],
     branch: null,
     pr: null,
+    category: null,
     rank: null,
     body: '',
     ...overrides,

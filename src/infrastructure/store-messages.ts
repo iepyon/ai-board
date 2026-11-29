@@ -14,7 +14,7 @@ export function describeStoreError(error: StoreError): string {
     case 'StoreVersionMismatch':
       return (
         `置き場所の形の版（${String(error.found)}）が、この CLI の版（${error.expected}）と違うため読みません。` +
-        'CLI を置き場所に合う版に更新してください'
+        'CLI が新しいなら ai-board store upgrade で置き場所の版を上げ、置き場所が新しいなら CLI を更新してください'
       );
     case 'StoreLockTimeout':
       return `ほかの ai-board が置き場所に書いています（${error.lockPath}）。しばらくしてからやり直してください`;

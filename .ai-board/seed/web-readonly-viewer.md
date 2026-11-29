@@ -1,6 +1,7 @@
 ---
 id: web-readonly-viewer
 title: ユーザは、React の閲覧専用の画面でボードを見たい
+category: board
 ---
 
 ## アイデア

@@ -156,7 +156,7 @@ node "$MAIN/dist/cli.js" loop finish --root "$MAIN" --loop "${CLAUDE_CODE_SESSIO
 
 - 1 周で進める手は高々 1 つ。`next` に従い、自分で手やカードを選ばない。続けるのは手順 5 のとおりにする
 - 手の中でサブエージェントを立てない。`subagent_type: "fork"` も使わない
-- カードへの書き込みは、手順書が許すもの（`ai-board card` の CLI のブランチ・提出 / 再提出 / 保留）だけ。
+- カードへの書き込みは、手順書が許すもの（`ai-board card` の CLI のブランチ・種類・提出 / 再提出 / 保留）だけ。
   `startedAt` / `rank` / `skipGates` や承認 / 差し戻し / 中止を書かず、PR をマージしない
 - 周の中で、人の判断を自分から書かない（`board-decide` のスキルと `ai-board decide` を周の手順として使わない）。
   ただしこのセッションで人がチャットから判断を頼んだときは、周とは別に `board-decide` で書いてよい。

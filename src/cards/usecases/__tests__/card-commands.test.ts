@@ -444,6 +444,7 @@ async function placeCard(
     skipGates,
     branch: null,
     pr: null,
+    category: null,
     rank: null,
     body: '## アイデア\n\nなにかする。\n',
   });

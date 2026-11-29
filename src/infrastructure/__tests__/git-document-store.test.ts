@@ -152,7 +152,7 @@ describe('GitDocumentStore', () => {
     await store.initialize([{ collection: 'board', id: 'meta', data: { version: 99 } }]);
     const head = remoteHead(bare);
     expect(await store.transact('書く', write)).toEqual(
-      err({ type: 'StoreVersionMismatch', found: 99, expected: 3 })
+      err({ type: 'StoreVersionMismatch', found: 99, expected: 4 })
     );
     expect(remoteHead(bare)).toBe(head);
     expect(calls).toBe(0);
@@ -178,7 +178,7 @@ describe('GitDocumentStore', () => {
 
     const reopened = makeStore(bare, repo);
     expect(await reopened.check()).toEqual(ok(undefined));
-    expect(reopened.get('board', 'meta')).toEqual({ version: 3 });
+    expect(reopened.get('board', 'meta')).toEqual({ version: 4 });
     expect(reopened.get('cards', 'a')).toBeNull();
     expect(warn).toHaveBeenCalledWith(expect.stringContaining('.ai-board/cards/a.json'));
     warn.mockRestore();
@@ -203,7 +203,7 @@ describe('GitDocumentStore', () => {
 
     const reopened = makeStore(bare, repo);
     expect(await reopened.check()).toEqual(ok(undefined));
-    expect(reopened.get('board', 'meta')).toEqual({ version: 3 });
+    expect(reopened.get('board', 'meta')).toEqual({ version: 4 });
   });
 
   it('書き込みは置き場所のブランチへのコミットになり、作業ツリー・index・今のブランチを変えない', async () => {

@@ -31,6 +31,7 @@ function card(id: string, overrides: Partial<BoardCard> = {}): BoardCard {
     skipGates: [],
     branch: null,
     pr: null,
+    category: null,
     rank: null,
     body: '',
     reviews: [],

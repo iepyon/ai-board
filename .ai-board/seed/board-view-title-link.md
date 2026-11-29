@@ -1,6 +1,7 @@
 ---
 id: board-view-title-link
 title: ユーザは、ボードのページで、カードのタイトルを押して PR を開きたい
+category: board
 ---
 
 ## アイデア
