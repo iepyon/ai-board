@@ -64,9 +64,9 @@
 
 ### 1. ひな形に外枠を足し、テストで確かめる
 
-- [ ] `src/__tests__/board-view-render.test.ts` に、出力が `<!doctype html>` で始まり、先頭の 1024 バイトの中に `<meta charset="utf-8">` があり、`<html lang="ja">` を含むことを確かめるテストを足す（先に落ちることを見る）
-- [ ] `.claude/skills/board-view/template.html` に `<!doctype html>`・`<html lang="ja">`・`<head>`（`<meta charset="utf-8">`・viewport の meta・`<title>`・`<style>`）・`<body>` を足し、`claude:viewport-fit-sides` の meta を消す
-- [ ] 品質ゲートを通す
+- [x] `src/__tests__/board-view-render.test.ts` に、出力が `<!doctype html>` で始まり、先頭の 1024 バイトの中に `<meta charset="utf-8">` があり、`<html lang="ja">` を含むことを確かめるテストを足す（先に落ちることを見る）
+- [x] `.claude/skills/board-view/template.html` に `<!doctype html>`・`<html lang="ja">`・`<head>`（`<meta charset="utf-8">`・viewport の meta・`<title>`・`<style>`）・`<body>` を足し、`claude:viewport-fit-sides` の meta を消す
+- [x] 品質ゲートを通す
 
 ## 探索メモとの対応
 
@@ -76,3 +76,4 @@
 ## 人に判断してほしいこと
 
 - Artifact の名残の `<meta name="claude:viewport-fit-sides">` を消すか。既定: 消す（ページは HTML のファイルとして開くだけになり、効かないため）
+  - → 回答（2026-11-29、plan 承認）: 理由なしで承認（既定のまま進む）
