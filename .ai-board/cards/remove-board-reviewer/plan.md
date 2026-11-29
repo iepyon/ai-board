@@ -151,14 +151,14 @@ AI は実装を終えたら、動かした証拠を PR の本文に書き、計�
 
 ### 2. 手順書とドキュメントから AI レビューの段を外す
 
-- [ ] `.claude/agents/board-reviewer.md` を削除する
-- [ ] `.claude/skills/board-loop/SKILL.md` から レビューの段（表の行・3.3・ハードルール・`--agent` の説明）を外す
-- [ ] `.claude/skills/board-loop/rules.md` の呼び名・段・「書いた者が審査しない」・節の見出し・「指摘の分け方」・ハードルールから `board-reviewer` を外す
-- [ ] `.claude/skills/board-loop/implement.md` の段の表を 3 行にし、倒しきったら締めへ進む形に直す。締めの段の PR の本文と未設定のボードの `## 締め` から見送った AI レビューの指摘を外し、手の終わりの AI レビューの書き方とハードルールを直す
-- [ ] `.claude/skills/board-loop/plan.md`・`fix-pr.md`・`.claude/skills/board-decide/SKILL.md` から `board-reviewer` と `## AI レビュー` 節の記述を外す
-- [ ] `CLAUDE.md` の「読む場所」と書き込み境界の `board-reviewer` の記述を直す
-- [ ] `docs/reference.md` の段の表と AI レビューの記述を直す
-- [ ] ADR 0011 を今の形に書き直し（`adr` のスキルに従う）、0005・0007・0014 の該当箇所と `docs/adr/README.md` の表を直す
+- [x] `.claude/agents/board-reviewer.md` を削除する
+- [x] `.claude/skills/board-loop/SKILL.md` から レビューの段（表の行・3.3・ハードルール・`--agent` の説明）を外す
+- [x] `.claude/skills/board-loop/rules.md` の呼び名・段・「書いた者が審査しない」・節の見出し・「指摘の分け方」・ハードルールから `board-reviewer` を外す
+- [x] `.claude/skills/board-loop/implement.md` の段の表を 3 行にし、倒しきったら締めへ進む形に直す。締めの段の PR の本文と未設定のボードの `## 締め` から見送った AI レビューの指摘を外し、手の終わりの AI レビューの書き方とハードルールを直す
+- [x] `.claude/skills/board-loop/plan.md`・`fix-pr.md`・`.claude/skills/board-decide/SKILL.md` から `board-reviewer` と `## AI レビュー` 節の記述を外す
+- [x] `CLAUDE.md` の「読む場所」と書き込み境界の `board-reviewer` の記述を直す
+- [x] `docs/reference.md` の段の表と AI レビューの記述を直す
+- [x] ADR 0011 を今の形に書き直し（`adr` のスキルに従う）、0005・0007・0014 の該当箇所と `docs/adr/README.md` の表を直す
 
 ## 探索メモとの対応
 

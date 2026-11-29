@@ -15,7 +15,7 @@ import type { PrStateProvider } from '../../services/pr-state-provider.js';
 import { createGetStatusQuery } from '../../usecases/queries/get-status.query.js';
 
 /**
- * スキルと agent の手順書が `ai-board status --json --only <値>` で指す項目が、`status` の出力から消えていないことを守る。
+ * スキルの手順書が `ai-board status --json --only <値>` で指す項目が、`status` の出力から消えていないことを守る。
  *
  * `--only` は入れ子の項目名（`cards.latestReview` の `latestReview`）を検査せず、要素に無い項目を黙って出さない（`pickFields`）。
  * 内部のモデルの名前を変えると、スキルはエラーにならないまま項目を読めなくなるので、手順書に書かれた値を試しのボードで実際に走らせて確かめる。
@@ -23,7 +23,7 @@ import { createGetStatusQuery } from '../../usecases/queries/get-status.query.js
  */
 
 const CLAUDE_DIR = fileURLToPath(new URL('../../../../.claude/', import.meta.url));
-const MANUAL_DIRS = ['skills', 'agents'];
+const MANUAL_DIRS = ['skills'];
 
 /** `--only` の直後の値。`<項目,...>` のような書き方の説明や、`` `--only` `` のような語としての言及は拾わない */
 const ONLY_PATTERN = /--only\s+([A-Za-z][A-Za-z0-9_.,]*)/g;
