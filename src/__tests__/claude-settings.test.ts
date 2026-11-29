@@ -83,6 +83,13 @@ describe('.claude/settings.json の許可ルール', () => {
     'git -C /repo push origin HEAD:ai-board-data',
     'git push origin refs/heads/ai-board-data',
     'git push origin HEAD:refs/heads/ai-board-data',
+    // refspec の後ろに引数が続く形
+    'git push origin refs/heads/ai-board-data --force-with-lease',
+    'git push origin HEAD:refs/heads/ai-board-data --force-with-lease',
+    'git -C /repo push origin refs/heads/ai-board-data -u',
+    'git push origin refs/heads/main --force-with-lease',
+    'git push origin HEAD:refs/heads/main --force-with-lease',
+    'git -C /repo push origin refs/heads/main -u',
     'git push origin main',
     'git push -u origin main',
     'git push origin HEAD:main',
