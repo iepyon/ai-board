@@ -52,9 +52,12 @@ export function buildPageData(report, helpers) {
 
   // アイデアの種類と、その人に読める名前（ラベル）。種類の無い行は両方 null（ページはラベルを出さない）。
   // 種類の名前は本体の関数（categoryLabel）で作り、ページでは決めない
+  // 一覧の外の値（ラベルの付かない値）も種類なしとして扱い、検証していない文字列をクラス名に入れない
   const category = (row) => {
-    const value = typeof row.category === 'string' ? row.category : null;
-    return { category: value, categoryLabel: value === null ? null : helpers.categoryLabel(value) };
+    const label = typeof row.category === 'string' ? helpers.categoryLabel(row.category) : null;
+    return typeof label === 'string'
+      ? { category: row.category, categoryLabel: label }
+      : { category: null, categoryLabel: null };
   };
 
   return {

@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { CardIdSchema } from '../../../shared/schemas/common.js';
 import { isRetiredReviewGate, REVIEW_GATES } from '../review.js';
-import { CARD_CATEGORIES } from '../category.js';
+import { CARD_CATEGORIES, isCardCategory } from '../category.js';
 
 const ReviewGateSchema = z.enum(REVIEW_GATES);
 
@@ -19,6 +19,19 @@ const StoredSkipGatesSchema = z.preprocess(
       : value,
   z.array(ReviewGateSchema)
 );
+
+/**
+ * frontmatter の `category` が一覧の外の値か。書いていない（無い・null・空）なら false。
+ * スキーマは一覧の外を null として読むので、読み手はこれで警告を出す
+ */
+export function invalidCategory(value: unknown): boolean {
+  return (
+    value !== undefined &&
+    value !== null &&
+    value !== '' &&
+    !(typeof value === 'string' && isCardCategory(value))
+  );
+}
 
 // ============================================================
 // カード frontmatter のスキーマ
@@ -55,8 +68,16 @@ export const CardFrontmatterSchema = z.object({
   branch: nullableField(z.string().min(1).max(200)).default(null),
   /** レビュー要求の識別番号（GitHub の PR number） */
   pr: nullableField(z.number().int().positive()).default(null),
-  /** 種類（`category.ts`）。無ければ null */
-  category: nullableField(z.enum(CARD_CATEGORIES)).default(null),
+  /**
+   * 種類（`category.ts`）。無ければ null。
+   * 表示のためだけの項目なので、一覧の外の値でもカードを捨てずに null として読む（読み手が `invalidCategory` で警告する）
+   */
+  category: z
+    .preprocess(
+      (value) => (typeof value === 'string' && isCardCategory(value) ? value : null),
+      z.enum(CARD_CATEGORIES).nullable()
+    )
+    .default(null),
   /** 並び順。無ければ created から補う */
   rank: nullableField(z.number().finite()).default(null),
 });

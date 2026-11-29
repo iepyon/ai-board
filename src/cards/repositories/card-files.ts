@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { compareStrings } from '../../shared/compare.js';
 import { ok, err, type Result } from '../../shared/result.js';
 import { CardIdSchema, type CardId, type PullRequestNumber } from '../../shared/schemas/common.js';
-import { CardFrontmatterSchema } from '../models/schemas/card.schema.js';
+import { CardFrontmatterSchema, invalidCategory } from '../models/schemas/card.schema.js';
 import type { Card } from '../models/card.js';
 import {
   isRetiredReviewGate,
@@ -449,6 +449,11 @@ export function parseCardFile(id: string, raw: string): ParsedCardFile | null {
     warnCardFile(id, `frontmatter の id (${frontmatter.id}) がディレクトリ名と一致しません`);
     return null;
   }
+  if (invalidCategory(data['category'])) {
+    console.warn(
+      `[ai-board] ${CARDS_DIR}/${id}/${CARD_FILE} の category が不正です（${String(data['category'])}）。種類なしとして読みます`
+    );
+  }
 
   return {
     fields: {
@@ -473,7 +478,8 @@ export function serializeCardFile(fields: CardFileFields, body: string): string 
     skipGates: fields.skipGates,
     branch: fields.branch,
     pr: fields.pr,
-    category: fields.category,
+    // 種類の無いカードに null の行を足さない（種類を足す前のカードを保存し直しても差分を生まない。rank と同じ）
+    ...(fields.category === null ? {} : { category: fields.category }),
   };
   const normalized = trimNewlines(body);
 
@@ -724,7 +730,8 @@ export interface CardDocument {
   readonly skipGates: readonly string[];
   readonly branch: string | null;
   readonly pr: number | null;
-  readonly category: string | null;
+  /** 種類。無ければ項目ごと持たない（`card.md` に null の行を書かない） */
+  readonly category?: string;
   readonly body: string;
 }
 
@@ -736,7 +743,7 @@ function cardDocumentOf(fields: CardFileFields, body: string): CardDocument {
     skipGates: [...fields.skipGates],
     branch: fields.branch,
     pr: fields.pr,
-    category: fields.category,
+    ...(fields.category === null ? {} : { category: fields.category }),
     body: trimNewlines(body),
   };
 }

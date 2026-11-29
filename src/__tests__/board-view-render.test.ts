@@ -198,6 +198,18 @@ describe('board-view の render.mjs', () => {
     ]);
   });
 
+  it('一覧の外の種類は、種類なし（どちらも null）として扱う', async () => {
+    const { buildPageData } = await loadRender();
+    const data = buildPageData(
+      report({ ideas: [{ id: 'odd', title: '変な種類', category: 'docs" onclick="x' }] }),
+      helpers
+    );
+
+    expect(data.ideas).toEqual([
+      { id: 'odd', title: '変な種類', category: null, categoryLabel: null },
+    ]);
+  });
+
   it('PR のリンクは https:// の URL だけにする', async () => {
     const { buildPageData } = await loadRender();
     const data = buildPageData(report(), helpers);

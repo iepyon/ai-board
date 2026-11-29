@@ -26,7 +26,10 @@ const CATEGORY_LABELS: Readonly<Record<CardCategory, string>> = {
   refactor: 'リファクタリング',
 };
 
-/** 種類の人に読める名前。ボードのページのラベルにも使う */
-export function categoryLabel(category: CardCategory): string {
-  return CATEGORY_LABELS[category];
+/**
+ * 種類の人に読める名前。ボードのページのラベルにも使う。
+ * ページ（`render.mjs`）は JSON の文字列をそのまま渡すので、一覧の外の値には undefined を返す
+ */
+export function categoryLabel(category: string): string | undefined {
+  return isCardCategory(category) ? CATEGORY_LABELS[category] : undefined;
 }

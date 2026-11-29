@@ -172,5 +172,5 @@ GitHub が未設定のボードでは PR の URL の代わりに、ブランチ�
 共通の決まりの「ハードルール」に加えて、次を守る。
 
 - 計画ファイルだけを書く。コードも `docs/specs/` も書かない（仕様は計画の `## 仕様の差分` に書き、写すのは `implement` の手）
-- カードに書いてよいのは、`ai-board card branch` と、`## レビュー` への 提出 / 再提出（`ai-board card submit`）と 保留（`ai-board card hold`）だけ。どれも plan ゲートだけに書く
+- カードに書いてよいのは、`ai-board card branch` と、種類（`ai-board card category`。カード本文から種類が明らかで、まだ付いていないときだけ）と、`## レビュー` への 提出 / 再提出（`ai-board card submit`）と 保留（`ai-board card hold`）だけ。提出 / 再提出 / 保留は plan ゲートだけに書く
 - PR を Ready にしない

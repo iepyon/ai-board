@@ -1,7 +1,7 @@
 import * as path from 'node:path';
 import matter from 'gray-matter';
 import type { CardId, PullRequestNumber } from '../../shared/schemas/common.js';
-import { CardFrontmatterSchema } from '../models/schemas/card.schema.js';
+import { CardFrontmatterSchema, invalidCategory } from '../models/schemas/card.schema.js';
 import type { Card } from '../models/card.js';
 
 // ============================================================
@@ -58,6 +58,12 @@ export function parseCard(filePath: string, raw: string): Card | null {
     return null;
   }
 
+  if (invalidCategory(data['category'])) {
+    console.warn(
+      `[ai-board] ${filePath} の category が不正です（${String(data['category'])}）。種類なしとして読みます`
+    );
+  }
+
   return {
     id: frontmatter.id as CardId,
     title: frontmatter.title,
@@ -87,7 +93,8 @@ export function serializeCard(card: Card): string {
     skipGates: card.skipGates,
     branch: card.branch,
     pr: card.pr,
-    category: card.category,
+    // 種類と並び順は、無いカードに null の行を足さない（保存し直しても差分を生まない）
+    ...(card.category === null ? {} : { category: card.category }),
     // 並べ替えたことの無いカードに null の行を足さない（保存し直しても差分を生まない）
     ...(card.rank === null ? {} : { rank: card.rank }),
   };

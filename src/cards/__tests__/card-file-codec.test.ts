@@ -48,16 +48,6 @@ describe('cardFileCodec', () => {
     });
   });
 
-  it('category の無い card.md は category を null として読む（種類を足す前のカード）', () => {
-    const content =
-      '---\nid: idea-a\ntitle: A\ncreated: 2026-11-22T00:00:00.000Z\nskipGates: []\nbranch: null\npr: null\n---\n';
-    expect(cardFileCodec.toDocument('.ai-board/cards/idea-a/card.md', content)?.data).toMatchObject(
-      {
-        category: null,
-      }
-    );
-  });
-
   it('判断の文書を log/ のファイルと行き来する', () => {
     const id = 'idea-a.20261122T010203.000Z.plan.submit';
     const file = cardFileCodec.toFile('log', id, { reason: '提出の理由' });
