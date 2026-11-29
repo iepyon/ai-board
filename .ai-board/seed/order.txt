@@ -8,15 +8,14 @@ board-view-idea-link
 board-view-friendly-colors
 board-view-loop-refresh
 restore-ci
+machine-check-feedback
 board-collab-flow
 retro-decisions
 ---
 board-view-wait-accent
 decision-notify
-board-view-title-link
 board-view-relative-time
 refactor-cli-usecase-entry
 status-stage-counts
 web-readonly-viewer
 new-review
-machine-check-feedback
