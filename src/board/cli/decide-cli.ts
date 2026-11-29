@@ -19,13 +19,13 @@ import { describeDecided, describeDecideError } from '../presenters/decide-messa
  * 1 行の文言は presenters（`decide-messages.ts`）が作り、戻す HTTP の入口も同じものを使う。
  *
  * 誰が使ってよいかは構造では分けない。人と、人がこの会話で自分の言葉で頼んだ Claude（`board-decide` のスキル）が使い、
- * `board-reviewer` とループの周の中では使わない。この境界は手順書の決まりで守る（ADR 0007）。
+ * ループの周の中では使わない。この境界は手順書の決まりで守る（ADR 0007）。
  * AI が書いてよいもの（本文・ブランチ・提出 / 再提出 / 保留）は `ai-board card` にあり、ここには入れない。
  */
 export const DECIDE_USAGE = `使い方: ai-board decide <command> [--root <path>]
 
 人の判断を書く。人と、人がこの会話で自分の言葉で頼んだ Claude（board-decide）だけが使う。
-board-reviewer とループの周の中では使わない。出せない判断は拒む。
+ループの周の中では使わない。出せない判断は拒む。
 
 Commands:
   approve <id> [--reason <text>]   plan を承認する

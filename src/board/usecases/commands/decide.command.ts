@@ -112,7 +112,7 @@ export interface DecideCommands {
  * コミットの題（`TransactLabel`）もここで決める。列の移る判断は、書いた後にボードを読み直して移った先の列を返す。
  *
  * 誰が使ってよいかは構造では分けない。人と、人がこの会話で自分の言葉で頼んだ Claude（`board-decide` のスキル）が使い、
- * `board-reviewer` とループの周の中では使わない。この境界は手順書の決まりで守る（ADR 0007）。
+ * ループの周の中では使わない。この境界は手順書の決まりで守る（ADR 0007）。
  */
 export function createDecideCommands(deps: DecideDependencies): DecideCommands {
   const decide = <T>(

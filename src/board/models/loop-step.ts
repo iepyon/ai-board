@@ -28,17 +28,31 @@ export const LOOP_ACTIONS = [...LOOP_CURRENT_ACTIONS, ...LOOP_PAST_ACTIONS] as c
 
 export type LoopAction = (typeof LOOP_ACTIONS)[number];
 
-/** `implement` の手の段。`impl-step.ts` の `ImplStep` と同じ値（突き合わせは `LOOP_ACTIONS` と同じ） */
-export const LOOP_IMPL_STEPS = ['task', 'review', 'close'] as const;
+/**
+ * `implement` の手の今の段。`impl-step.ts` の `ImplStep` と同じ値（突き合わせは `LOOP_CURRENT_ACTIONS` と同じ）。
+ * `ai-board loop start --step` に渡せるのはこれだけ。
+ */
+export const LOOP_IMPL_STEPS = ['task', 'close'] as const;
 
 export type LoopImplStep = (typeof LOOP_IMPL_STEPS)[number];
+
+/**
+ * 廃止した段。`board-reviewer` のサブエージェントとともに外した AI レビューの段（`review`）。
+ * 手元の `loop` に残る過去の記録を読むためだけに持ち、新しく書くことはできない。
+ */
+export const LOOP_PAST_IMPL_STEPS = ['review'] as const;
+
+/** 記録に現れうる段。今の段のあとに過去の段を並べる */
+export const LOOP_RECORDED_IMPL_STEPS = [...LOOP_IMPL_STEPS, ...LOOP_PAST_IMPL_STEPS] as const;
+
+export type LoopRecordedImplStep = (typeof LOOP_RECORDED_IMPL_STEPS)[number];
 
 /**
  * 1 手の結果。
  *
  * - `advanced` / `held` / `stopped`: 手の終わりに決める `結果:` の語（進めた / 保留して止まった / 止まった）に 1 対 1 で対応する
- * - `failed`: レビューの段で、`board-reviewer` のサブエージェントの呼び出しそのものが失敗した
- * - `unknown`: 結果の語が決まらなかった（`board-reviewer` の報告に結果の語が無かった、など）
+ * - `failed`: 手をサブエージェントに切り分けたときに、その呼び出しそのものが失敗した
+ * - `unknown`: 結果の語が決まらなかった（サブエージェントの報告に結果の語が無かった、など）
  * - `interrupted`: 終了を書き損ねたまま、同じループが次の手を始めた。CLI が閉じるときにだけ付け、人は渡せない
  */
 export const LOOP_RESULTS = [
@@ -74,9 +88,9 @@ export interface LoopStep {
   readonly loop: string;
   readonly cardId: string;
   readonly action: LoopAction;
-  /** `implement` の手の段。分からなければ null */
-  readonly step: LoopImplStep | null;
-  /** 手を進めたサブエージェントの名前（レビューの段の `board-reviewer-…`）。本筋のセッションが自分で進めた手は null */
+  /** `implement` の手の段（過去の記録では廃止した段もありうる）。分からなければ null */
+  readonly step: LoopRecordedImplStep | null;
+  /** 手を進めたサブエージェントの名前（手をサブエージェントに切り分けたとき）。本筋のセッションが自分で進めた手は null */
   readonly agent: string | null;
   readonly startedAt: string;
   /** 終えた時刻。`interrupted` で閉じた記録は、閉じた時刻（次の手を始めた時刻）にする */

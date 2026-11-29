@@ -135,6 +135,24 @@ describe('start と finish', () => {
       expect(await steps()).toEqual([]);
     }
   );
+
+  it('start は廃止した段（review）を受け付けず、何も書かない', async () => {
+    expect(
+      await run(
+        'start',
+        '--loop',
+        'session-a',
+        '--card',
+        'card-a',
+        '--action',
+        'implement',
+        '--step',
+        'review'
+      )
+    ).toBe(1);
+    expect(stderr).toContain('--step には task / close のどれかを指定してください');
+    expect(await steps()).toEqual([]);
+  });
 });
 
 describe('拒否（何も書かない）', () => {

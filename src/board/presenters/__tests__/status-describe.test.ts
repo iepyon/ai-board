@@ -22,9 +22,6 @@ describe('describeNext', () => {
     expect(describeNext(next({ step: 'task' }), CONNECTED)).toBe(
       'implement c 段=task（計画が承認されている）'
     );
-    expect(describeNext(next({ step: 'review' }), CONNECTED)).toBe(
-      'implement c 段=review（計画が承認されている）'
-    );
     expect(describeNext(next({ step: 'close' }), CONNECTED)).toBe(
       'implement c 段=close（計画が承認されている）'
     );

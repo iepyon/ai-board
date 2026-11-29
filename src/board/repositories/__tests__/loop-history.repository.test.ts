@@ -138,6 +138,18 @@ describe('中身', () => {
     expect(parseLoopStep({ ...base, action: 'ready' })?.action).toBe('ready');
   });
 
+  it('廃止した段（review）の過去の記録も読める', () => {
+    const step: LoopStep = {
+      ...START,
+      action: 'implement',
+      step: 'review',
+      agent: 'board-reviewer',
+      finishedAt: '2026-11-02T11:31:40.000Z',
+      result: 'advanced',
+    };
+    expect(parseLoopStep(JSON.parse(serializeLoopStep(step)))).toEqual(step);
+  });
+
   it('規定外の手・不正な識別子は読まない', () => {
     const base = { ...START, finishedAt: null, result: null };
     expect(parseLoopStep({ ...base, action: 'foo' })).toBeNull();
