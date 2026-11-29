@@ -9,7 +9,10 @@ import { gitIn } from './git-objects.js';
 export type BranchCheckError =
   /** ブランチが無い・コミットとして読めない */
   | { readonly type: 'BranchNotFound'; readonly branch: string }
-  /** 置き場所がまだ fetch されていない（置き場所のブランチが無い） */
+  /**
+   * 比べる相手の先頭が無い。置き場所のブランチが無いときのほか、置き場所が専用ブランチで
+   * `store.planBranch` を fetch できなかったときもこれになる（どちらも案内は `store init` のまま。見分けは別のカード）
+   */
   | { readonly type: 'StoreNotFetched' }
   /** git の操作が失敗した */
   | { readonly type: 'BranchCheckFailed'; readonly message: string };
