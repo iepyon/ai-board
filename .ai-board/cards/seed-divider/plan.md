@@ -122,8 +122,8 @@
 
 ### 2. 同梱の seed とドキュメントを直す
 
-- [ ] `.ai-board/seed/order.txt` の `board-events` と `decision-notify` の間に `---` を書き、区切り線の置き直しを書いたコメントを直す
-- [ ] `README.md`・`docs/handbook.md` の初めのボードの見え方（区切り線の位置）と、`docs/reference.md` の `order.txt` の書き方を直す
+- [x] `.ai-board/seed/order.txt` の `board-events` と `decision-notify` の間に `---` を書き、区切り線の置き直しを書いたコメントを直す
+- [x] `README.md`・`docs/handbook.md` の初めのボードの見え方（区切り線の位置）と、`docs/reference.md` の `order.txt` の書き方を直す
 
 ## 探索メモとの対応
 
