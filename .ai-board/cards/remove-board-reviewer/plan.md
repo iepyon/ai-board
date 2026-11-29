@@ -179,3 +179,7 @@ AI は実装を終えたら、動かした証拠を PR の本文に書き、計�
 ### 見送った指摘
 
 - 計画の `## 動作確認の手順` の 4（`git grep -n -e board-reviewer -e "レビューの段" -- ':!.ai-board' ':!docs/adr/0011*'` の残りが無いこと）は、意図して残した経緯の記述にも当たる（`.claude/skills/board-loop/SKILL.md:10`・`.claude/skills/board-loop/implement.md:7`・`docs/adr/0014-loop-step-record.md:17`・`src/board/models/loop-step.ts:40`・`docs/specs/loop-activity/spec.md:76`）。どれも「外した」ことと過去の記録を読む理由を説明するもので、振る舞いの残りではないので見送る。締めの段の表では、これらの行が残るのを期待どおりとして読む
+
+## 締め
+
+2026-11-29。動作確認の結果は PR #125 の本文にある。
