@@ -28,8 +28,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 品質ゲート
 
-コミット前に必ず通す（CI は `npm test` の代わりに `test:coverage` を走らせ、`build` も加える）。
-CI は一旦 PR と main への push では走らせず、Actions の画面から手で起動したときだけ走る。PR で確かめるのは手元のこのゲートだけになる。
+コミット前に必ず通す。CI は一旦外した（戻すかはボードのアイデアカード `restore-ci`）。PR で確かめるのは手元のこのゲートだけになる。
+カバレッジの閾値は `npm run test:coverage`、ビルドは `npm run build` で手元で確かめる。
 
 ```bash
 npm run typecheck && npm run lint && npm run format:check && npm test

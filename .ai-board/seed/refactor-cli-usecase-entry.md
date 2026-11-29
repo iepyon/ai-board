@@ -16,14 +16,12 @@ CLI の層に残っているロジックを、入口に依存しない場所（u
 - `src/cli-main.ts` の `runStatus` と `runDecide` が、「置き場所の読み込み → `assembleBoard`」という同じ手順を書いている
 - `src/cards/cli/card-cli.ts` の `runSeed` が、既にある ID を飛ばす判定と、競合したときに飛ばしたとみなす判定を持っている（usecase にすべき中身）
 - `card-cli.ts` の `runHold` と `runCreate` で、理由・タイトルは必須で前後の空白は落とす、という検査を CLI がしている。`hold-review.command.ts` は理由をそのまま渡し、検査していない
-- `src/board/cli/pr-cli.ts` の CI の待ち方の判定（`nextCheckStep` / `isSettled`）が CLI の中にある
 
 ## 論点
 
 - ボードの組み立て（取り直し・オフラインの扱い・`assembleBoard`）を、どこに 1 つの関数として置くか（`src/board/composition.ts` に寄せる、など）。サーバでいつ取り直すか（リクエストごとか、ポーリングか）は、このカードでは決めない
 - seed を usecase（例: `seedCardsCommand`）にするとき、AI に許す書き込みの境界（`CardCliDependencies.writes`）を崩さない
 - `hold` の理由と `create` のタイトルの検査を usecase へ移すか、両方に置くか
-- CI の待ち方の判定を `services` の純関数に出すか（HTTP で要るかは分からないので、優先度は低い）
 
 ## 探索メモ
 

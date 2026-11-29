@@ -275,7 +275,7 @@ npm run test:coverage   # 閾値は lines / functions / statements 80%、branche
 npm run build
 ```
 
-CI（`.github/workflows/ci.yml`）は Actions の画面から手で起動したときだけ走る。PR のレビューだけに効く指示は `REVIEW.md` にある。
+CI は一旦外している（戻すかはアイデアカード `restore-ci`）。PR のレビューだけに効く指示は `REVIEW.md` にある。
 
 動くと確かめた main のコミットには、注釈付きのタグを打って GitHub の Release を作る。
 タグの名前は、その版の置き場所や仕組みが分かるものにする（例: `artifact-store-v1`、`git-store-v1`）。

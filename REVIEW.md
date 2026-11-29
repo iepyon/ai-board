@@ -40,7 +40,7 @@
 ## 報告しないこと
 
 - 型エラー、ESLint、Prettier の整形（コミット前に手元の品質ゲートで通している。`CLAUDE.md` の「品質ゲート」）と、カバレッジ閾値（`test:coverage` が検査する）。
-  CI は一旦 PR で走らせていない（`.github/workflows/ci.yml`）が、これらは報告しない。
+  CI は一旦外しているが、これらは報告しない。
 - `package-lock.json` の差分。
 - 計画の末尾に `## 締め` の節を足すだけの差分。
 - 計画ファイル（`.ai-board/cards/*/plan.md`）の文章の言い回し。計画の中身は人が Draft の PR で判断する。
