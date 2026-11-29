@@ -9,7 +9,11 @@ import {
   type StoreError,
 } from '../infrastructure/document-store.js';
 import { GitDocumentStore } from '../infrastructure/git-document-store.js';
-import { changedStoreFiles, type BranchCheckError } from '../infrastructure/git-branch-check.js';
+import {
+  changedStoreFiles,
+  missingBaseError,
+  type BranchCheckError,
+} from '../infrastructure/git-branch-check.js';
 import { resolvePlanCommit } from '../infrastructure/git-plan-tree.js';
 import { cardFileCodec, isStoreFilePath } from './repositories/card-file-codec.js';
 import {
@@ -222,7 +226,8 @@ export function createStoreCliParts(config: AppConfig, store: GitDocumentStore):
         store: config.store,
         storeHead: store.headCommit(),
       });
-      // 置き場所の先頭とコードの main のどちらが無くても、検査はせず「置き場所が無い」で止める
+      // 比べる相手が無ければ検査しない。置き場所が無いのか、コードの main を取れないのかを分けて伝える
+      if (base === null) return err(missingBaseError(config.store));
       return changedStoreFiles({
         runner,
         repoDir: config.paths.repoDir,

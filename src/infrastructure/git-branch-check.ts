@@ -1,5 +1,6 @@
 import { err, isErr, ok, type Result } from '../shared/result.js';
 import { describeCliError, type CliRunner } from './cli-runner.js';
+import { plansLiveInStore, type StoreConfig } from './config.js';
 import { gitIn } from './git-objects.js';
 
 // ============================================================
@@ -9,13 +10,23 @@ import { gitIn } from './git-objects.js';
 export type BranchCheckError =
   /** ブランチが無い・コミットとして読めない */
   | { readonly type: 'BranchNotFound'; readonly branch: string }
-  /**
-   * 比べる相手の先頭が無い。置き場所のブランチが無いときのほか、置き場所が専用ブランチで
-   * `store.planBranch` を fetch できなかったときもこれになる（どちらも案内は `store init` のまま。見分けは別のカード）
-   */
+  /** 置き場所の先頭が無い（置き場所のブランチがまだ無い） */
   | { readonly type: 'StoreNotFetched' }
+  /** 置き場所が専用ブランチで、比べる相手のコードの `store.planBranch` を fetch できなかった */
+  | { readonly type: 'PlanBranchUnavailable'; readonly remote: string; readonly branch: string }
   /** git の操作が失敗した */
   | { readonly type: 'BranchCheckFailed'; readonly message: string };
+
+/**
+ * 比べる相手の先頭が取れなかったときのエラーを、置き場所の形で見分ける。
+ * 置き場所が `store.planBranch` と同居なら相手は置き場所の先頭なので「置き場所が無い」、
+ * 専用ブランチなら相手はコードの `store.planBranch` なので「それを取れない」にする（`store init` を促さない）。
+ */
+export function missingBaseError(store: StoreConfig): BranchCheckError {
+  return plansLiveInStore(store)
+    ? { type: 'StoreNotFetched' }
+    : { type: 'PlanBranchUnavailable', remote: store.branchRemote, branch: store.planBranch };
+}
 
 /**
  * 比べる相手（`storeHead`。コードの `store.planBranch` の先頭で、置き場所が同じブランチなら置き場所の先頭。

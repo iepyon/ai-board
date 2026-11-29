@@ -139,6 +139,11 @@ function describeCheckError(error: StoreError | BranchCheckError): string {
       return `ブランチ ${error.branch} が見つかりません`;
     case 'StoreNotFetched':
       return '置き場所のブランチがまだありません。ai-board store init を走らせてください';
+    case 'PlanBranchUnavailable':
+      return (
+        `${error.remote} の ${error.branch}（store.planBranch）を取れないため、ブランチを検査できません。` +
+        'ネットワークと .ai-board/config.yaml の store.planBranch を確かめてください'
+      );
     case 'BranchCheckFailed':
       return `ブランチの差分を読めませんでした: ${error.message}`;
     default:

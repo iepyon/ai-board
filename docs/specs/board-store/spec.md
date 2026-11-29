@@ -71,6 +71,7 @@ push が通らず、取り直した先頭が動いていなければ（権限が
 システムは `ai-board store check-branch <branch>` で、`store.planBranch` との分岐点と `<branch>` の差分（`git diff --name-only <store.planBranch>...<branch>`）に置き場所のファイル（`board.yaml`・`order.yaml`・`cards/<id>/card.md`・`cards/<id>/log/`）があれば、そのファイルを並べて 0 以外で終わらなければならない (MUST)。
 コミットごとに見ては SHALL NOT（`store.planBranch` を取り込んだマージのコミットで誤って止めないため）。
 `cards/<id>/plan.md` の変更は拒んでは SHALL NOT（計画はカードのブランチに載せるため）。
+置き場所が専用ブランチで `store.planBranch` を fetch できなければ、検査せずに、それを取れないことを伝えて 0 以外で終わらなければならない (MUST)。`ai-board store init` を促しては SHALL NOT（置き場所はあり、直すのはネットワークか `store.planBranch` の設定のため）。
 
 #### Scenario: ブランチでカードを書き換えた
 
@@ -81,6 +82,11 @@ push が通らず、取り直した先頭が動いていなければ（権限が
 
 - **WHEN** カードのブランチが、置き場所のファイルを変えた `store.planBranch`（置き場所が main と同居の形）をマージで取り込んでいるが、ブランチ自身は置き場所のファイルを変えていない
 - **THEN** 0 で終わる
+
+#### Scenario: コードの main を取れない
+
+- **WHEN** 置き場所が専用ブランチで、`store.planBranch` の fetch が失敗する状態で `ai-board store check-branch <branch>` を走らせる
+- **THEN** `store.planBranch` を取れないことを伝えて 0 以外で終わり、`ai-board store init` は促さない
 
 ### Requirement: 共有しない控えと記録は手元に置く
 
