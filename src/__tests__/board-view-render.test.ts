@@ -6,6 +6,7 @@ import { runInNewContext } from 'node:vm';
 import { describe, expect, it } from 'vitest';
 import { describeForge, describeLoop, describeNext } from '../board/presenters/status-describe.js';
 import { STAGE_LABELS } from '../shared/stage-labels.js';
+import { categoryLabel } from '../cards/models/category.js';
 
 /**
  * `.claude/skills/board-view/render.mjs`（`status --json --active` をボードのページに流し込む）を確かめる。
@@ -33,7 +34,10 @@ interface PageData {
   header: { forge: string; loop: string; next: string };
   waiting: PageCard[];
   working: PageCard[];
-  ideas: ({ id: string; title: string } | { divider: true })[];
+  ideas: (
+    | { id: string; title: string; category: string | null; categoryLabel: string | null }
+    | { divider: true }
+  )[];
 }
 
 interface RenderModule {
@@ -108,7 +112,13 @@ function textOf(node: FakeElement): string {
   return node.textContent + node.children.map(textOf).join('');
 }
 
-const helpers = { describeForge, describeLoop, describeNext, stageLabels: STAGE_LABELS };
+const helpers = {
+  describeForge,
+  describeLoop,
+  describeNext,
+  stageLabels: STAGE_LABELS,
+  categoryLabel,
+};
 
 function report(overrides: Record<string, unknown> = {}): Record<string, unknown> {
   return {
@@ -145,9 +155,9 @@ function report(overrides: Record<string, unknown> = {}): Record<string, unknown
       { id: 'building', title: '実装している', prState: { webUrl: 'javascript:alert(1)' } },
     ],
     ideas: [
-      { id: 'next-one', title: '次にやる' },
+      { id: 'next-one', title: '次にやる', category: 'harness' },
       { divider: true },
-      { id: 'later-one', title: '後で' },
+      { id: 'later-one', title: '後で', category: null },
     ],
     forge: { status: 'connected', kind: 'github' },
     loop: { running: [], lastFinishedAt: null },
@@ -182,9 +192,9 @@ describe('board-view の render.mjs', () => {
       }),
     ]);
     expect(data.ideas).toEqual([
-      { id: 'next-one', title: '次にやる' },
+      { id: 'next-one', title: '次にやる', category: 'harness', categoryLabel: 'ハーネス整備' },
       { divider: true },
-      { id: 'later-one', title: '後で' },
+      { id: 'later-one', title: '後で', category: null, categoryLabel: null },
     ]);
   });
 
@@ -245,7 +255,7 @@ describe('board-view の render.mjs', () => {
       text: textOf(row),
     }));
     expect(rows).toEqual([
-      { classes: ['card', 'idea'], text: '次にやるnext-one' },
+      { classes: ['card', 'idea'], text: 'ハーネス整備次にやるnext-one' },
       { classes: ['divider'], text: 'ここから下はあとで考える' },
       { classes: ['card', 'idea', 'later'], text: '後でlater-one' },
     ]);
@@ -254,6 +264,14 @@ describe('board-view の render.mjs', () => {
       '次にやる',
     ]);
     expect(findAll(firstIdea, (node) => node.className === 'id').map(textOf)).toEqual(['next-one']);
+    // 種類のある行だけ、タイトルの上に種類のラベルを出す
+    expect(
+      findAll(firstIdea, (node) => node.className.startsWith('chip cat')).map((node) => ({
+        className: node.className,
+        text: textOf(node),
+      }))
+    ).toEqual([{ className: 'chip cat cat-harness', text: 'ハーネス整備' }]);
+    expect(findAll(list?.children[2], (node) => node.className.startsWith('chip cat'))).toEqual([]);
   });
 
   it('ひな形に印が無ければ誤りにする', async () => {

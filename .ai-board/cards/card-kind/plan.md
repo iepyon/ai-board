@@ -158,9 +158,9 @@
 
 ### 2. ボードに種類を出す
 
-- [ ] `status-report.ts` の `IdeaListRow` のカードの行に `category` を足し、`get-status.query.ts` で埋める。`status-cli.test.ts` に `ideas[]` と `cards[]` の `category` のテストを足す
-- [ ] `render.mjs` の `buildPageData` がアイデアの行に種類のラベル（`categoryLabel`）を持たせ、`template.html` がタイトルの上にラベルを出す。色の印を `:root` と暗い画面に足す。`render.mjs` のテストを足す（ラベルの有る行・無い行）
-- [ ] `CLAUDE.md` のコマンド一覧（`card create --category`・`card category`）と `docs/reference.md` のカードの項目の説明に種類を足す
+- [x] `status-report.ts` の `IdeaListRow` のカードの行に `category` を足し、`get-status.query.ts` で埋める。`status-cli.test.ts` に `ideas[]` と `cards[]` の `category` のテストを足す
+- [x] `render.mjs` の `buildPageData` がアイデアの行に種類のラベル（`categoryLabel`）を持たせ、`template.html` がタイトルの上にラベルを出す。色の印を `:root` と暗い画面に足す。`render.mjs` のテストを足す（ラベルの有る行・無い行）
+- [x] `CLAUDE.md` のコマンド一覧（`card create --category`・`card category`）と `docs/reference.md` のカードの項目の説明に種類を足す
 
 ### 3. seed を今のアイデアに入れ直し、種類を書く
 

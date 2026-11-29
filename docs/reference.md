@@ -127,6 +127,7 @@ startedAt: '2026-09-01T10:00:00.000Z' # 人が着手を指示した時刻
 skipGates: [] # 人が事前に見ないと宣言したゲート（plan）
 branch: feat/refresh-token
 pr: 42 # GitHub の PR 番号（branch から解決して書き戻す）
+category: board # 種類（board = ボード改修 / harness = ハーネス整備 / refactor = リファクタリング）。無ければ null
 rank: 1500 # 並び順。小さいほど上。並べ替えたときだけ書かれる
 ---
 
@@ -135,7 +136,9 @@ rank: 1500 # 並び順。小さいほど上。並べ替えたときだけ書か�
 ## レビュー
 ```
 
-エージェントは `ai-board card`（本文・ブランチ・提出・保留だけ。コマンドは `CLAUDE.md`）で、人は `ai-board decide` で書く。置き場所のファイルを直接書き換えない。
+エージェントは `ai-board card`（本文・ブランチ・種類・提出・保留だけ。コマンドは `CLAUDE.md`）で、人は `ai-board decide` で書く。置き場所のファイルを直接書き換えない。
+種類（`category`）は「誰のための変更か」で分ける表示のための項目で、人の判断ではないので AI も書ける（`card create --category`・`card category <id> <値>`、`--clear` で外す）。ステージの導出と次の一手には使わない。
+`status --json` の `cards[]` と `ideas[]` に出て、ボードのページ（`board-view`）はアイデアにラベルを出す（仕様は `docs/specs/card-category/spec.md`）。
 カードのブランチは置き場所のファイルを変えない。ループは push の前に `ai-board store check-branch <branch>` で確かめる（分岐点からの差分で見る）。
 
 ### 人の判断
@@ -257,7 +260,7 @@ node dist/cli.js store init
 node dist/cli.js card seed --from ~/backlog
 ```
 
-- 書き出すファイルは `<id>.md` で、frontmatter の `id` と `title` と本文だけを持つ。本文の `## レビュー` は除く
+- 書き出すファイルは `<id>.md` で、frontmatter の `id` と `title`（種類があれば `category`）と本文だけを持つ。本文の `## レビュー` は除く
 - 着手・ブランチ・PR 番号・判断・並び順（`rank`）は移らない。移した先ではどれもアイデアの末尾に、`order.txt`（1 行 1 ID。書き出しには含まれないので、要れば手で書く）の順、無い分はファイル名の順で付く。並び順は `order.txt` か `decide move` で付け直す
 - 書き出す先に同じ名前のファイルが 1 つでもあれば 1 枚も書かない
 - `seed` は既にある ID を飛ばすので、何度走らせても重複しない

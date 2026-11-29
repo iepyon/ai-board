@@ -49,10 +49,11 @@ PR の控えとループの記録は各 PC の `.ai-board/local/`（git に載�
 
 ```bash
 ai-board card list | show <id>                         # 一覧（JSON、rank 順）/ 1 枚を Markdown で
-ai-board card create --title <t> [--id <id>] < body.md # アイデアカードの起票（seed --from <dir> でまとめて）
+ai-board card create --title <t> [--id <id>] [--category <c>] < body.md # アイデアカードの起票（seed --from <dir> でまとめて）
 ai-board card export --to <dir> [--started]            # seed が読む形でカードを書き出す（別のリポジトリへ移すとき）
 ai-board card body <id> < body.md                      # 本文の差し替え（## レビュー のエントリは変えられない）
 ai-board card branch <id> <name>                       # ブランチの紐付け（--clear で外す）
+ai-board card category <id> <c>                        # 種類（board / harness / refactor）を付ける（--clear で外す）
 ai-board card submit <id> [--resubmit] [--reason <text>]   # plan 提出 / 再提出
 ai-board card hold <id> --gate plan --reason <text>    # 保留（plan の最新が差し戻しのときだけ）
 ai-board status [--json [--only <項目,...>]]           # ステージ・判断待ち・次の一手
@@ -71,7 +72,7 @@ ai-board store init | seed | check-branch <branch>     # 置き場所を始め�
 | 主体                         | 計画（`.ai-board/cards/<id>/plan.md`）                  | カード（置き場所）                                                                                     |
 | ---------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
 | `ai-board status` / `decide` | **read-only**                                           | PR 番号を書き戻す（マージ済みの PR の控えは手元）。`decide` は人の判断も書く                           |
-| AI エージェント・ループ      | カードのブランチで書く（計画・タスクの更新・`## 締め`） | `ai-board card` で本文・ブランチ・提出・保留のみ。ループは `ai-board loop` で 1 手の記録（手元）も書く |
+| AI エージェント・ループ      | カードのブランチで書く（計画・タスクの更新・`## 締め`） | `ai-board card` で本文・ブランチ・種類・提出・保留のみ。ループは `ai-board loop` で 1 手の記録（手元）も書く |
 
 **人がこの会話で自分の言葉で頼んだ判断は、Claude が `board-decide` のスキル（`ai-board decide`）で代わりに書いてよい。**
 書いた後に AI の番ができたら、同じセッションで `board-loop` の 1 周を続ける（ADR 0013）。

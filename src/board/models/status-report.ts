@@ -1,3 +1,4 @@
+import type { CardCategory } from '../../cards/models/category.js';
 import type { Decision } from '../services/decision-options.js';
 import type { Stage } from '../../shared/schemas/common.js';
 import type { BoardLoop } from '../services/loop-activity.js';
@@ -36,7 +37,8 @@ export interface WorkingCard extends CardSummary {
 
 /** アイデアの表の 1 行。`ideaRows` と同じ順で、区切り線も 1 行として入る */
 export type IdeaListRow =
-  { readonly id: string; readonly title: string } | { readonly divider: true };
+  | { readonly id: string; readonly title: string; readonly category: CardCategory | null }
+  | { readonly divider: true };
 
 export interface StatusReport {
   /** ループが次に進めるもの。無いか、GitHub につながっていなければ null */

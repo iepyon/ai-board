@@ -17,6 +17,13 @@
     --wait-bg: #fdf1e6;
     --work: #1f7a52;
     --work-bg: #e7f5ee;
+    /* アイデアの種類のラベル（ボード改修 / ハーネス整備 / リファクタリング） */
+    --cat-board: #2f5bd3;
+    --cat-board-bg: #e8eefc;
+    --cat-harness: #7a3fb8;
+    --cat-harness-bg: #f2eafb;
+    --cat-refactor: #5d6677;
+    --cat-refactor-bg: #eceef2;
     --font-body: system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", sans-serif;
     --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   }
@@ -32,6 +39,12 @@
       --wait-bg: #33261a;
       --work: #6fd3a3;
       --work-bg: #17302a;
+      --cat-board: #8fb0ff;
+      --cat-board-bg: #1c2740;
+      --cat-harness: #c9a3f5;
+      --cat-harness-bg: #2b2140;
+      --cat-refactor: #b4bccb;
+      --cat-refactor-bg: #262c37;
       color-scheme: dark;
     }
   }
@@ -46,6 +59,12 @@
     --wait-bg: #33261a;
     --work: #6fd3a3;
     --work-bg: #17302a;
+    --cat-board: #8fb0ff;
+    --cat-board-bg: #1c2740;
+    --cat-harness: #c9a3f5;
+    --cat-harness-bg: #2b2140;
+    --cat-refactor: #b4bccb;
+    --cat-refactor-bg: #262c37;
     color-scheme: dark;
   }
   body {
@@ -99,6 +118,11 @@
   .chip { border-radius: 999px; padding: 1px 8px; font-size: 0.75rem; border: 1px solid var(--line); color: var(--fg); }
   .chip.wait { background: var(--wait-bg); color: var(--wait); border-color: transparent; }
   .chip.work { background: var(--work-bg); color: var(--work); border-color: transparent; }
+  /* アイデアの種類のラベル。タイトルの上に小さく出す */
+  .chip.cat { justify-self: start; border-color: transparent; }
+  .chip.cat-board { background: var(--cat-board-bg); color: var(--cat-board); }
+  .chip.cat-harness { background: var(--cat-harness-bg); color: var(--cat-harness); }
+  .chip.cat-refactor { background: var(--cat-refactor-bg); color: var(--cat-refactor); }
   .decisions { display: flex; flex-wrap: wrap; gap: 6px; font-size: 0.8rem; }
   a { color: var(--accent); }
   a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -234,6 +258,10 @@
         }
         const item = el('li', 'card idea' + (afterDivider ? ' later' : ''));
         const body = el('div');
+        // 種類のある行だけ、タイトルの上にラベルを出す（ラベルの文言は render.mjs が本体の関数で作る）
+        if (row.categoryLabel) {
+          body.append(el('span', 'chip cat cat-' + row.category, row.categoryLabel));
+        }
         body.append(el('div', 'title', row.title), el('div', 'id', row.id));
         item.append(body);
         list.append(item);

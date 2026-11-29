@@ -25,7 +25,7 @@ const LIST_KEYS = ['waiting', 'working', 'ideas', 'cards'];
 
 /**
  * 報告（`status --json --active` の出力）から、ページが描くだけのデータを作る。
- * `helpers` は `{ describeForge, describeLoop, describeNext, stageLabels }`。
+ * `helpers` は `{ describeForge, describeLoop, describeNext, stageLabels, categoryLabel }`。
  * 必要な項目が無ければ例外を投げる（スクリプトの入口が 1 行の誤りにする）
  */
 export function buildPageData(report, helpers) {
@@ -36,7 +36,8 @@ export function buildPageData(report, helpers) {
     if (!(key in report)) throw new Error(`ボードの JSON に ${key} がありません`);
   }
   for (const key of LIST_KEYS) {
-    if (!Array.isArray(report[key])) throw new Error(`ボードの JSON の ${key} が配列ではありません`);
+    if (!Array.isArray(report[key]))
+      throw new Error(`ボードの JSON の ${key} が配列ではありません`);
   }
 
   const prUrls = new Map(report.cards.map((card) => [card.id, httpsUrl(card.prState?.webUrl)]));
@@ -48,6 +49,13 @@ export function buildPageData(report, helpers) {
     running: card.running === true,
     prUrl: prUrls.get(card.id) ?? null,
   });
+
+  // アイデアの種類と、その人に読める名前（ラベル）。種類の無い行は両方 null（ページはラベルを出さない）。
+  // 種類の名前は本体の関数（categoryLabel）で作り、ページでは決めない
+  const category = (row) => {
+    const value = typeof row.category === 'string' ? row.category : null;
+    return { category: value, categoryLabel: value === null ? null : helpers.categoryLabel(value) };
+  };
 
   return {
     generatedAt: report.generatedAt,
@@ -63,7 +71,7 @@ export function buildPageData(report, helpers) {
     })),
     working: report.working.map((card) => ({ ...summary(card), stale: card.stale === true })),
     ideas: report.ideas.map((row) =>
-      row.divider === true ? { divider: true } : { id: row.id, title: row.title }
+      row.divider === true ? { divider: true } : { id: row.id, title: row.title, ...category(row) }
     ),
   };
 }
@@ -94,8 +102,11 @@ export function renderHtml(template, data) {
 async function main() {
   const here = path.dirname(fileURLToPath(import.meta.url));
   const dist = path.resolve(here, '../../../dist');
-  const describe = await import(pathToFileURL(path.join(dist, 'board/presenters/status-describe.js')).href);
+  const describe = await import(
+    pathToFileURL(path.join(dist, 'board/presenters/status-describe.js')).href
+  );
   const labels = await import(pathToFileURL(path.join(dist, 'shared/stage-labels.js')).href);
+  const categories = await import(pathToFileURL(path.join(dist, 'cards/models/category.js')).href);
 
   const report = JSON.parse(readFileSync(0, 'utf-8'));
   const template = readFileSync(path.join(here, 'template.html'), 'utf-8');
@@ -104,6 +115,7 @@ async function main() {
     describeLoop: describe.describeLoop,
     describeNext: describe.describeNext,
     stageLabels: labels.STAGE_LABELS,
+    categoryLabel: categories.categoryLabel,
   });
 
   process.stdout.write(renderHtml(template, data));
