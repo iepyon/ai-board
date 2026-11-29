@@ -103,17 +103,16 @@
   a { color: var(--accent); }
   a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .empty { color: var(--muted); font-size: 0.85rem; margin: 0; }
-  ol.ideas { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; counter-reset: idea; }
+  ol.ideas { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; counter-reset: idea; }
+  /* アイデアの箱は判断待ちと同じ .card。左の列に並び順の番号、右の列にタイトルと ID */
   ol.ideas li.idea {
     counter-increment: idea;
-    display: grid;
-    grid-template-columns: 2.2em minmax(0, 1fr);
+    grid-template-columns: 2em minmax(0, 1fr);
     gap: 4px;
-    padding: 6px 0;
-    border-bottom: 1px solid var(--line);
   }
   ol.ideas li.idea::before { content: counter(idea); color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; padding-right: 6px; }
-  ol.ideas .later { color: var(--muted); }
+  ol.ideas li.idea > div { display: grid; gap: 2px; min-width: 0; }
+  ol.ideas .later { opacity: 0.55; }
   ol.ideas li.divider {
     display: flex;
     align-items: center;
@@ -233,9 +232,9 @@
           afterDivider = true;
           continue;
         }
-        const item = el('li', 'idea' + (afterDivider ? ' later' : ''));
+        const item = el('li', 'card idea' + (afterDivider ? ' later' : ''));
         const body = el('div');
-        body.append(el('div', null, row.title), el('div', 'id', row.id));
+        body.append(el('div', 'title', row.title), el('div', 'id', row.id));
         item.append(body);
         list.append(item);
       }
