@@ -57,7 +57,7 @@ ai-board card category <id> <c>                        # 種類（board / harnes
 ai-board card submit <id> [--resubmit] [--reason <text>]   # plan 提出 / 再提出
 ai-board card hold <id> --gate plan --reason <text>    # 保留（plan の最新が差し戻しのときだけ）
 ai-board status [--json [--only <項目,...>]]           # ステージ・判断待ち・次の一手
-ai-board store init | seed | check-branch <branch>     # 置き場所を始める・seed を入れる・ブランチを検査する
+ai-board store init | upgrade | seed | check-branch <branch> # 置き場所を始める・版を上げる・seed を入れる・ブランチを検査する
 ```
 
 - 計画は `.ai-board/cards/<id>/plan.md`。ディレクトリ名がカード ID と一致することで紐付く。カードのブランチに載せ、PR のマージで main に入る（main にあればマージ済み）。
@@ -69,9 +69,9 @@ ai-board store init | seed | check-branch <branch>     # 置き場所を始め�
 
 ## 書き込み境界
 
-| 主体                         | 計画（`.ai-board/cards/<id>/plan.md`）                  | カード（置き場所）                                                                                     |
-| ---------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `ai-board status` / `decide` | **read-only**                                           | PR 番号を書き戻す（マージ済みの PR の控えは手元）。`decide` は人の判断も書く                           |
+| 主体                         | 計画（`.ai-board/cards/<id>/plan.md`）                  | カード（置き場所）                                                                                           |
+| ---------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `ai-board status` / `decide` | **read-only**                                           | PR 番号を書き戻す（マージ済みの PR の控えは手元）。`decide` は人の判断も書く                                 |
 | AI エージェント・ループ      | カードのブランチで書く（計画・タスクの更新・`## 締め`） | `ai-board card` で本文・ブランチ・種類・提出・保留のみ。ループは `ai-board loop` で 1 手の記録（手元）も書く |
 
 **人がこの会話で自分の言葉で頼んだ判断は、Claude が `board-decide` のスキル（`ai-board decide`）で代わりに書いてよい。**

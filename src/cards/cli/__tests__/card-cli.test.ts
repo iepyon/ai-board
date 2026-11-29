@@ -640,14 +640,14 @@ describe('runCardCli と置き場所', () => {
 
   it('置き場所の形の版がこの CLI と違えば、list は読まずに 1 にする', async () => {
     await deps.store.transact('版を上げる', () => {
-      deps.store.set('board', 'meta', { version: 4 });
+      deps.store.set('board', 'meta', { version: 5 });
       return Promise.resolve(ok(undefined));
     });
     deps = cliDeps(fixture.open());
 
     expect(await run(['list'])).toBe(1);
     expect(stdout).toBe('');
-    expect(stderr).toContain('形の版（4）');
+    expect(stderr).toContain('形の版（5）');
   });
 
   it('引数の誤りでは、置き場所に触らない', async () => {

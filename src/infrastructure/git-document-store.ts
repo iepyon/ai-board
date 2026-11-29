@@ -8,6 +8,8 @@ import {
   checkMeta,
   isValidDocumentId,
   labelOf,
+  STORE_VERSION,
+  UPGRADABLE_STORE_VERSIONS,
   type Collection,
   type DocumentData,
   type DocumentStore,
@@ -245,6 +247,37 @@ export class GitDocumentStore implements DocumentStore {
       },
       false
     );
+  }
+
+  /**
+   * 置き場所の形の版を今の版（`STORE_VERSION`）へ上げる（`ai-board store upgrade`）。
+   * 書き換えるのは `board/meta` の `version` だけで、カードの文書には触らない（上げられる版は中身がそのまま読めるものに限る）。
+   * 既に今の版なら何も書かずに `current`、上げたら `upgraded`。始まっていなければ `StoreUninitialized`、
+   * 上げられない版なら `StoreVersionMismatch`。確かめは書き込みの 1 操作の中で行う
+   */
+  async upgrade(): Promise<Result<'upgraded' | 'current', StoreError>> {
+    let current = false;
+    const result = await this.transactWith<void, StoreError>(
+      `置き場所の形の版を ${STORE_VERSION} に上げる`,
+      () => {
+        const meta = this.get('board', 'meta');
+        if (meta === null) return Promise.resolve(err({ type: 'StoreUninitialized' }));
+        if (meta.version === STORE_VERSION) {
+          current = true;
+          return Promise.resolve(ok(undefined));
+        }
+        if (typeof meta.version !== 'number' || !UPGRADABLE_STORE_VERSIONS.includes(meta.version)) {
+          return Promise.resolve(
+            err({ type: 'StoreVersionMismatch', found: meta.version, expected: STORE_VERSION })
+          );
+        }
+        this.set('board', 'meta', { ...meta, version: STORE_VERSION });
+        return Promise.resolve(ok(undefined));
+      },
+      false
+    );
+    if (isErr(result)) return result;
+    return ok(current ? 'current' : 'upgraded');
   }
 
   /** 置き場所の先頭のコミット（`check()` の後）。置き場所のブランチがまだ無ければ null */

@@ -186,6 +186,7 @@
 
 - **置き場所の形の版を上げるか。** 上げないと、古い CLI がカードを書き直したときに種類が消えうる。上げると、古い CLI はカードを読めなくなる。既定: 上げない（消えても `card category` で付け直せる）
   - → 回答（2026-11-29、plan 承認）: 理由なしで承認（既定のまま進む）
+  - → 回答（2026-11-29、チャット）: 2ははんをあげる（PR のレビューの後。版 3 の置き場所は `ai-board store upgrade` を足して上げる、もチャットで選んだ）
 - **既にあるカードへの種類の付け方。** 既定: このカードでは付けない。マージの後に人が頼めば、AI が会話で出した案（ボード改修 = `board-view-*` 7 枚・`status-stage-counts`・`web-readonly-viewer`・`decision-notify`・`board-events`・`retro-decisions`、ハーネス整備 = `new-review`・`restore-ci`、リファクタリング = `refactor-cli-usecase-entry`）のとおりに `card category` で付ける
   - → 回答（2026-11-29、plan 差し戻し）: シードを現時点ので，分類できるように。マージ後にseedからもう一度入れ直します
 - **seed の区切り線。** `order.txt` は区切り線を書けないので、入れ直した後の区切り線は今の位置（`board-events` と `decision-notify` の間）にならない。既定: 書けるようにはせず、入れ直した後に人が `decide move-divider` で `board-events` と `decision-notify` の間へ置き直す

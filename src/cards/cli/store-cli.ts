@@ -1,3 +1,4 @@
+import { STORE_VERSION } from '../../infrastructure/document-store.js';
 import { isErr, type Result } from '../../shared/result.js';
 import type { StoreError } from '../../infrastructure/document-store.js';
 import type { BranchCheckError } from '../../infrastructure/git-branch-check.js';
@@ -12,6 +13,7 @@ import { describeStoreError } from '../../infrastructure/store-messages.js';
  * カードの読み書きは `ai-board card` / `decide` が直接 push するので、ここには置き場所そのものの準備と検査だけを置く。
  *
  * - `init`: 空の置き場所に最初の文書（`board.yaml` と空の並び順）を書く
+ * - `upgrade`: 古い版の置き場所の形の版（`board.yaml` の version）を今の版へ上げる。カードには触らない
  * - `seed`: seed のファイルから、まだ無いカードを起票する（`ai-board card seed` と同じ）
  * - `check-branch`: カードのブランチが置き場所のファイルを変えていないかを確かめる。ループは push の前に走らせる
  *
@@ -23,6 +25,8 @@ export const STORE_USAGE = `使い方: ai-board store <command> [--root <path>]
 
 Commands:
   init                  空の置き場所に最初の文書（.ai-board/board.yaml と order.yaml）を書いて push する
+  upgrade               置き場所の形の版（.ai-board/board.yaml の version）を、この CLI の版へ上げて push する
+                        （CLI を更新して「形の版が違う」と出たときに 1 度だけ打つ。カードの中身は書き換えない）
   seed [--from <dir>]   seed のファイル（既定は .ai-board/seed/）から、まだ無いカードを起票する
                         （ai-board card seed と同じ）
   check-branch <branch> 置き場所のブランチとの分岐点から <branch> までに、置き場所のファイル
@@ -33,6 +37,8 @@ Commands:
 export interface StoreCliDependencies {
   /** 置き場所を始める。既にあれば `StoreAlreadyInitialized` */
   readonly initialize: () => Promise<Result<void, StoreError>>;
+  /** 置き場所の形の版を今の版へ上げる。既に今の版なら `current` */
+  readonly upgrade: () => Promise<Result<'upgraded' | 'current', StoreError>>;
   /** `seed` を `ai-board card seed --from <dir>` に渡す */
   readonly runSeed: (dir: string) => Promise<number>;
   /** `seed` の既定のディレクトリ */
@@ -48,7 +54,7 @@ export interface StoreCliIo {
   readonly stderr: (text: string) => void;
 }
 
-const COMMANDS = ['init', 'seed', 'check-branch'] as const;
+const COMMANDS = ['init', 'upgrade', 'seed', 'check-branch'] as const;
 type StoreCommand = (typeof COMMANDS)[number];
 
 export function isStoreCommand(value: string | undefined): value is StoreCommand {
@@ -83,6 +89,8 @@ export async function runStoreCli(
   switch (command) {
     case 'init':
       return rest.length > 0 ? fail(io, `不明な引数です: ${rest.join(' ')}`) : runInit(deps, io);
+    case 'upgrade':
+      return rest.length > 0 ? fail(io, `不明な引数です: ${rest.join(' ')}`) : runUpgrade(deps, io);
     case 'seed':
       return runSeed(rest, deps, io);
     case 'check-branch':
@@ -94,6 +102,17 @@ async function runInit(deps: StoreCliDependencies, io: StoreCliIo): Promise<numb
   const result = await deps.initialize();
   if (isErr(result)) return fail(io, describeStoreError(result.error));
   io.stdout('置き場所を始めました（.ai-board/board.yaml と order.yaml を push しました）\n');
+  return 0;
+}
+
+async function runUpgrade(deps: StoreCliDependencies, io: StoreCliIo): Promise<number> {
+  const result = await deps.upgrade();
+  if (isErr(result)) return fail(io, describeStoreError(result.error));
+  io.stdout(
+    result.value === 'current'
+      ? '置き場所の形の版は既にこの CLI の版です（何も書きませんでした）\n'
+      : `置き場所の形の版を ${STORE_VERSION} に上げました（.ai-board/board.yaml を push しました）\n`
+  );
   return 0;
 }
 

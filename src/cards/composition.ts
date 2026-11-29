@@ -211,6 +211,8 @@ export function initialBoardDocuments(): readonly {
 /** `ai-board store` の `init` と `check-branch` の口 */
 export interface StoreCliParts {
   readonly initialize: () => Promise<Result<void, StoreError>>;
+  /** 置き場所の形の版を今の版へ上げる。既に今の版なら `current` */
+  readonly upgrade: () => Promise<Result<'upgraded' | 'current', StoreError>>;
   readonly checkBranch: (
     branch: string
   ) => Promise<Result<readonly string[], StoreError | BranchCheckError>>;
@@ -220,6 +222,7 @@ export interface StoreCliParts {
 export function createStoreCliParts(config: AppConfig, store: GitDocumentStore): StoreCliParts {
   return {
     initialize: () => store.initialize(initialBoardDocuments()),
+    upgrade: () => store.upgrade(),
     checkBranch: async (branch) => {
       const checked = await store.check();
       if (isErr(checked)) return checked;
