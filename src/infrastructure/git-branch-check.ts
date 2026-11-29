@@ -1,5 +1,6 @@
 import { err, isErr, ok, type Result } from '../shared/result.js';
 import { describeCliError, type CliRunner } from './cli-runner.js';
+import { plansLiveInStore, type StoreConfig } from './config.js';
 import { gitIn } from './git-objects.js';
 
 // ============================================================
@@ -9,14 +10,28 @@ import { gitIn } from './git-objects.js';
 export type BranchCheckError =
   /** ブランチが無い・コミットとして読めない */
   | { readonly type: 'BranchNotFound'; readonly branch: string }
-  /** 置き場所がまだ fetch されていない（置き場所のブランチが無い） */
+  /** 置き場所の先頭が無い（置き場所のブランチがまだ無い） */
   | { readonly type: 'StoreNotFetched' }
+  /** 置き場所が専用ブランチで、比べる相手のコードの `store.planBranch` を fetch できなかった */
+  | { readonly type: 'PlanBranchUnavailable'; readonly remote: string; readonly branch: string }
   /** git の操作が失敗した */
   | { readonly type: 'BranchCheckFailed'; readonly message: string };
 
 /**
- * 置き場所の先頭（`storeHead`。`GitDocumentStore.check()` の後の `headCommit()`）と `branch` の分岐点から
- * `branch` までの差分（`git diff --name-only <置き場所>...<branch>`）のうち、置き場所のファイルを返す。
+ * 比べる相手の先頭が取れなかったときのエラーを、置き場所の形で見分ける。
+ * 置き場所が `store.planBranch` と同居なら相手は置き場所の先頭なので「置き場所が無い」、
+ * 専用ブランチなら相手はコードの `store.planBranch` なので「それを取れない」にする（`store init` を促さない）。
+ */
+export function missingBaseError(store: StoreConfig): BranchCheckError {
+  return plansLiveInStore(store)
+    ? { type: 'StoreNotFetched' }
+    : { type: 'PlanBranchUnavailable', remote: store.branchRemote, branch: store.planBranch };
+}
+
+/**
+ * 比べる相手（`storeHead`。コードの `store.planBranch` の先頭で、置き場所が同じブランチなら置き場所の先頭。
+ * `resolvePlanCommit` が決める）と `branch` の分岐点から `branch` までの差分（`git diff --name-only <相手>...<branch>`）の
+ * うち、置き場所のファイルを返す。置き場所が専用ブランチのときは、カードのブランチと共通の祖先が無いので、置き場所の先頭とは比べない。
  *
  * コミットごとには見ない。main を取り込んだマージのコミットは、取り込んだ置き場所のファイルの変更を含むが、
  * 分岐点からの差分には出ないので、誤って止めない。

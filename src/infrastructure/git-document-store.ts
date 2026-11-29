@@ -79,7 +79,7 @@ const DELETED = Symbol('deleted');
 type Written = DocumentData | typeof DELETED;
 
 /**
- * 置き場所のブランチ（既定は `origin` の `main`）の `.ai-board/` のファイルを、文書として読み書きする。
+ * 置き場所のブランチ（既定は `origin` の `ai-board-data`）の `.ai-board/` のファイルを、文書として読み書きする。
  *
  * - `check()` で、手元のロックを取って置き場所の先頭を `STORE_REF` へ fetch し、`codec.roots` の下のファイルを全部メモリに読む。
  *   `get` / `list` はこのメモリから返す

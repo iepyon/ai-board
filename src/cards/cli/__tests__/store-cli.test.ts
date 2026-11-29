@@ -1,7 +1,7 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { isErr, ok } from '../../../shared/result.js';
+import { err, isErr, ok } from '../../../shared/result.js';
 import { createCliRunner } from '../../../infrastructure/cli-runner.js';
 import { initialDocuments } from '../../../infrastructure/document-store.js';
 import { changedStoreFiles } from '../../../infrastructure/git-branch-check.js';
@@ -187,6 +187,23 @@ describe('runStoreCli', () => {
       stderr = '';
       expect(await run(['check-branch', '--output=x'])).toBe(1);
       expect(stderr).toContain('ブランチを 1 つ指定');
+    });
+
+    it('比べる相手のコードの main を取れなければ、store init を促さずに取れないことを伝えて 1', async () => {
+      const code = await runStoreCli(
+        ['check-branch', 'feat/x'],
+        {
+          ...deps(),
+          checkBranch: () =>
+            Promise.resolve(
+              err({ type: 'PlanBranchUnavailable', remote: 'origin', branch: 'main' })
+            ),
+        },
+        { stdout: () => undefined, stderr: (text) => (stderr += text) }
+      );
+      expect(code).toBe(1);
+      expect(stderr).toContain('origin の main（store.planBranch）を取れない');
+      expect(stderr).not.toContain('store init');
     });
   });
 });

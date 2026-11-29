@@ -11,7 +11,7 @@
 
 ## 決定
 
-- **`src/shared/` には、ブラウザでも動き、2 つ以上のコンテキスト（board / cards / infrastructure / 戻す画面）が実行時の値として使うものだけを置く。** 今は `Result`、`Stage` と ID の型とスキーマ、`DIVIDER_ID`、列の見出しのラベル。
+- **`src/shared/` には、ブラウザでも動き、2 つ以上のコンテキスト（board / cards / infrastructure / 戻す画面）が実行時の値として使うものだけを置く。** 今は `Result`、`Stage` と ID の型とスキーマ、`DIVIDER_ID`、列の見出しのラベル、文字列の比較（`compareStrings`）、同期の処理を Promise にする `settle`。
 - **区画・出せる判断・動きなし・アイデアの区切りなどの計算は、サーバ側のコンテキスト（`src/board/`）に置く。** 画面を戻すときは、サーバが計算して `StatusReport` で返し、画面は表示だけをする。
 - 型だけを使う側は、置き場所を問わず `import type` で引く（ビルドで消える）。型の共有は `shared` に置く理由にしない。
 - Node の API を使うもの（設定の読み込み・ワークツリーの解決）は `src/infrastructure/` に置く。

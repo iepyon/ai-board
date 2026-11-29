@@ -37,7 +37,7 @@ npm run typecheck && npm run lint && npm run format:check && npm test
 
 整形は `npm run format`。単体は `npx vitest run <path>` / `-t '<name>'`。
 
-## タスクはボードの置き場所（git の main の Markdown）にある
+## タスクはボードの置き場所（git の専用ブランチの Markdown）にある
 
 **このリポジトリ自身のバックログはボードのカードとして、置き場所のブランチ（既定は `origin` の `ai-board-data`。コードの `main` とは履歴が交わらない専用ブランチ）の `.ai-board/` にある**
 （`board.yaml`・`order.yaml`・`cards/<id>/card.md`・`cards/<id>/log/`。ADR 0021）。何に着手するかはまずここを見る。
@@ -63,7 +63,7 @@ ai-board store init | seed | check-branch <branch>     # 置き場所を始め�
 - 本文の `## レビュー` は判断の追記専用ログで導出の入力。`## 探索メモ` は自由記述で、ループに伝えたい補足はここに書く。
 - 最初のアイデアカードは `.ai-board/seed/*.md`（`ai-board store seed` で起票する。並ぶ順は `.ai-board/seed/order.txt`）。
 - **カードに書くコードや、置き場所の形を変えるコードを動かすときは、`AI_BOARD_STORE` で試しの置き場所（`git init --bare` したリポジトリ）を指す。**
-  指さなければ試しの書き込みが本物の置き場所のブランチ（main）へそのまま push される。形の版（`board.yaml`）を上げれば古い CLI がカードを読めなくなる。
+  指さなければ試しの書き込みが本物の置き場所のブランチ（既定は `ai-board-data`）へそのまま push される。形の版（`board.yaml`）を上げれば古い CLI がカードを読めなくなる。
   手順は `.claude/skills/board-loop/rules.md` の「動かして確かめるとき」。
 
 ## 書き込み境界
@@ -104,7 +104,7 @@ ai-board store init | seed | check-branch <branch>     # 置き場所を始め�
 - 差し戻しに専用ルールは無く、手前の AI 列へ自然に落ちる。**ここに `if` を足したくなったら設計を疑う。**
   アイデアの区切り線（`DIVIDER_ID`）だけの分岐も足さない。
 - **計画の成果物（Draft の PR、GitHub が未設定のボードではカードのブランチの計画ファイル）が存在するだけで計画レビューの列が立つ**（取りこぼさないための保険）。「空ファイルは無視する」条件を足さない。
-  main の計画（`cards/<id>/plan.md`）はマージ済みの印で、作業ツリーではなく置き場所の参照から読む（ADR 0001・0021）。
+  main の計画（`cards/<id>/plan.md`）はマージ済みの印で、作業ツリーではなく fetch した `store.planBranch` の参照（`refs/ai-board/plan-main`。置き場所が main と同居なら置き場所の参照）から読む（ADR 0001・0021・0022）。
 - 計画ファイルのディレクトリ名が ID として不正なら、警告して読み飛ばす（例外を投げるとボード全体が読めなくなる）。
 - **外部コマンドは `src/infrastructure/cli-runner.ts` に閉じ、shell を介さず引数は配列で渡す。**
   カードの `branch` は誰でも書けるので、文字列連結でコマンドを組むと任意のコマンドを実行できてしまう。

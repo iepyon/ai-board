@@ -59,10 +59,12 @@ describe('.claude/settings.json の許可ルール', () => {
     }
   });
 
-  it('deny にデータのワークツリーの編集と設定の編集がある', () => {
+  it('deny に置き場所のファイルの編集と設定の編集がある', () => {
     for (const rule of [
-      'Edit(/.ai-board/data/**)',
-      'Edit(**/.ai-board/data/**)',
+      'Edit(**/.ai-board/cards/*/card.md)',
+      'Edit(**/.ai-board/cards/*/log/**)',
+      'Edit(**/.ai-board/order.yaml)',
+      'Edit(**/.ai-board/board.yaml)',
       'Edit(/.claude/settings*.json)',
     ]) {
       expect(perms.deny).toContain(rule);
@@ -75,8 +77,19 @@ describe('.claude/settings.json の許可ルール', () => {
   });
 
   it.each([
-    'git push origin ai-board/data',
-    'git -C /repo push origin HEAD:ai-board/data',
+    'git push origin ai-board-data',
+    'git push -u origin ai-board-data',
+    'git push origin ai-board-data --force-with-lease',
+    'git -C /repo push origin HEAD:ai-board-data',
+    'git push origin refs/heads/ai-board-data',
+    'git push origin HEAD:refs/heads/ai-board-data',
+    // refspec の後ろに引数が続く形
+    'git push origin refs/heads/ai-board-data --force-with-lease',
+    'git push origin HEAD:refs/heads/ai-board-data --force-with-lease',
+    'git -C /repo push origin refs/heads/ai-board-data -u',
+    'git push origin refs/heads/main --force-with-lease',
+    'git push origin HEAD:refs/heads/main --force-with-lease',
+    'git -C /repo push origin refs/heads/main -u',
     'git push origin main',
     'git push -u origin main',
     'git push origin HEAD:main',
@@ -103,6 +116,9 @@ describe('.claude/settings.json の許可ルール', () => {
   it.each([
     'git push --force-with-lease origin loop-permissions',
     'git -C /repo/.claude/worktrees/x push --force-with-lease origin x',
+    // 名前に置き場所のブランチ名を含むだけのカードのブランチは止めない
+    'git push --force-with-lease origin fix-ai-board-data-loader',
+    'git push --force-with-lease origin ai-board-data-cleanup',
   ])('%s は deny に当たらず allow に当たる', (command) => {
     expect(matches(perms.deny, command)).toBe(false);
     expect(decide(perms, command)).toBe('allow');
