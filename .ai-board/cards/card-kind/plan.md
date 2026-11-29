@@ -164,11 +164,11 @@
 
 ### 3. seed を今のアイデアに入れ直し、種類を書く
 
-- [ ] 節 1 を入れた CLI で `card export --to <スクラッチパッド>` を走らせ、出たファイルで `.ai-board/seed/*.md` を置き換える。今のアイデアに無い `board-view-idea-cards.md` は消す
-- [ ] 各 seed のファイルの frontmatter に、`### Decisions` の分け方のとおり `category` を書く
-- [ ] `order.txt` を今のアイデアの列の順（区切り線を除く）に並べ直し、見出しのコメントを種類ごとではなく今の並びに合わせて直す
-- [ ] `README.md`・`docs/handbook.md` の seed の枚数（11 枚 → 13 枚）と先頭の並びの説明を直し、seed の frontmatter に `category` を書けることを足す
-- [ ] 試しの置き場所で `card seed --from .ai-board/seed` を走らせ、13 枚が読めて種類が付くことを確かめる（`store seed` の検査で 1 枚も読めないファイルが無いこと）
+- [x] 節 1 を入れた CLI で `card export --to <スクラッチパッド>` を走らせ、出たファイルで `.ai-board/seed/*.md` を置き換える。今のアイデアに無い `board-view-idea-cards.md` は消す
+- [x] 各 seed のファイルの frontmatter に、`### Decisions` の分け方のとおり `category` を書く
+- [x] `order.txt` を今のアイデアの列の順（区切り線を除く）に並べ直し、見出しのコメントを種類ごとではなく今の並びに合わせて直す
+- [x] `README.md`・`docs/handbook.md` の seed の枚数（11 枚 → 13 枚）と先頭の並びの説明を直し、seed の frontmatter に `category` を書けることを足す
+- [x] 試しの置き場所で `card seed --from .ai-board/seed` を走らせ、13 枚が読めて種類が付くことを確かめる（`store seed` の検査で 1 枚も読めないファイルが無いこと）
 
 ## 探索メモとの対応
 

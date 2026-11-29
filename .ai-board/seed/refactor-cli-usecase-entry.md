@@ -1,6 +1,7 @@
 ---
 id: refactor-cli-usecase-entry
 title: 'リファクタリング: AIエージェントは、CLI の層に残るロジックを usecase へ移し、HTTP の入口を足しても同じ処理を二重に書かずに済ませたい'
+category: refactor
 ---
 
 ## アイデア

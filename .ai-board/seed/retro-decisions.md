@@ -1,6 +1,7 @@
 ---
 id: retro-decisions
 title: ユーザは、承認・差し戻し・中止の記録から、期間を指定して判断の振り返りを 1 枚のページで見たい
+category: board
 ---
 
 ## アイデア
