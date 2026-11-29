@@ -1,5 +1,9 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ai-board ボード</title>
-<meta name="claude:viewport-fit-sides" content="cover">
 <style>
   /* レイアウト: 上に状態の帯、下に「判断待ち・AI 作業中」と「アイデア」の 2 列（狭い画面では 1 列） */
   :root {
@@ -122,7 +126,8 @@
   ol.ideas li.divider::before, ol.ideas li.divider::after { content: ""; flex: 1; border-top: 1px dashed var(--muted); }
   .note { color: var(--muted); font-size: 0.8rem; margin: 0; }
 </style>
-
+</head>
+<body>
 <main class="board" id="board">
   <h1>ai-board ボード</h1>
   <p class="empty" id="no-data">ボードのデータがありません。</p>
@@ -249,3 +254,5 @@
     );
   })();
 </script>
+</body>
+</html>

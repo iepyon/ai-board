@@ -162,6 +162,17 @@ describe('board-view の render.mjs', () => {
     expect(html).not.toContain('\u2028');
   });
 
+  it('手元のファイルとして開いても文字化けしないよう、出力が文書の外枠と文字コードの宣言を持つ', async () => {
+    const { buildPageData, renderHtml } = await loadRender();
+    const html = renderHtml(TEMPLATE, buildPageData(report(), helpers));
+
+    expect(html.startsWith('<!doctype html>')).toBe(true);
+    expect(html).toContain('<html lang="ja">');
+    // ブラウザは文字コードの宣言を先頭の 1024 バイトの中でしか探さない
+    const head = Buffer.from(html, 'utf-8').subarray(0, 1024).toString('utf-8');
+    expect(head).toContain('<meta charset="utf-8">');
+  });
+
   it('ひな形に印が無ければ誤りにする', async () => {
     const { renderHtml } = await loadRender();
 
