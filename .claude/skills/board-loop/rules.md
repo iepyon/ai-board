@@ -67,7 +67,7 @@ push は、各手順書で「push」とだけ書いたところも、`git -C "$W
 手ごとに飛ばすものは次のとおり（詳しくは各手順書）。
 
 - 計画の手（`plan.md`）: push と `ai-board pr create`。コミット → `card branch` → `card submit` だけをする
-- 実装の手（`implement.md`）: 節ごとの push と `# branch.ab +0 -0` の確かめ。締めの段の `ai-board pr checks` / `pr edit` / `pr ready`。
+- 実装の手（`implement.md`）: 節ごとの push と `# branch.ab +0 -0` の確かめ。締めの段の `ai-board pr edit` / `pr ready`。
   締めの段は、PR の本文の代わりに、計画の末尾の `## 締め` の節の下に `### 動作確認の結果`・`### 判断してほしいこと`・`### 見送った AI レビューの指摘` を書く
 - レビューの段（`board-reviewer`）: PR の差分の代わりに `git -C "$WT" diff main...HEAD` を読む。push と `# branch.ab +0 -0` の確かめはしない
 
@@ -126,7 +126,7 @@ push は、各手順書で「push」とだけ書いたところも、`git -C "$W
 
 迷ったときは、直さなかった場合に人が PR中 で証拠を読み、動かして気づけるかで決める。気づきにくい壊れ方なら直す。
 
-`REVIEW.md` の「報告しないこと」に当たるもの（CI が検査するもの、`package-lock.json`、`## 締め` の節、計画の言い回し）は、どこにも書かない。
+`REVIEW.md` の「報告しないこと」に当たるもの（品質ゲートが検査するもの、`package-lock.json`、`## 締め` の節、計画の言い回し）は、どこにも書かない。
 
 ## 直しきれないとき — 保留を書いて止まる
 

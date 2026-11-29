@@ -9,7 +9,7 @@ import { STAGE_LABELS } from '../shared/stage-labels.js';
 /**
  * `.claude/skills/board-view/render.mjs`（`status --json --active` をボードのページに流し込む）を確かめる。
  *
- * CI はビルドの前にテストを走らせるので、スクリプトの純関数だけを import し、
+ * テストは `dist/` の無い状態でも走るので、スクリプトの純関数だけを import し、
  * 文言の関数には `src/` のものを渡す（直接走らせたときの `dist/` の import は動作確認で見る）。
  */
 
