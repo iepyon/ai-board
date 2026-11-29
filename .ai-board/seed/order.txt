@@ -19,3 +19,4 @@ refactor-cli-usecase-entry
 status-stage-counts
 web-readonly-viewer
 new-review
+machine-check-feedback
