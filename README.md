@@ -142,8 +142,9 @@ node dist/cli.js store seed   # 既定は .ai-board/seed/。既にある ID は�
 ```
 
 起票したカードは、`.ai-board/seed/order.txt` の順（書いていない題材はその後にファイル名の順）でアイデアの列の末尾に付く。起票は `ai-board-data` へのコミットとして push される。
+`order.txt` の `---` の行は区切り線の印で、区切り線がまだ置かれていなければ、起票の後にその位置へ区切り線を置く（上の 5 枚が「次にやる」、下が「あとで考える」になる）。
 ターミナルの `status` はアイデアを出さないので（カードを入れても出力は変わらない）、入ったことは `node dist/cli.js card list`（13 件）か「ボードを見せて」で確かめる。
-研修の題材を増やすときは、`.ai-board/seed/` に `<id>.md`（frontmatter に `id` と `title`、種類を付けるなら `category`、本文は自由）を足し、並べたい位置に合わせて `order.txt` に ID を書く。
+研修の題材を増やすときは、`.ai-board/seed/` に `<id>.md`（frontmatter に `id` と `title`、種類を付けるなら `category`、本文は自由）を足し、並べたい位置に合わせて `order.txt` に ID を書く（区切り線の位置は `---` の行で書く。1 つまで）。
 
 ### 新しくカードを書く
 

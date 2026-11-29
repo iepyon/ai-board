@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   parseSeedOrder,
   readSeedCards,
+  seedDividerPosition,
   selectExportCards,
   toSeedFile,
   type SeedFile,
@@ -84,6 +85,45 @@ describe('readSeedCards', () => {
 
   it('ファイルが無ければ空で返す（*.md が無いことは呼び出し側が扱う）', () => {
     expect(readSeedCards([])).toEqual({ ok: true, value: [] });
+  });
+});
+
+describe('区切り線の印（---）', () => {
+  it('印の直前と直後の ID を読む。端なら null、無ければ null', () => {
+    expect(seedDividerPosition(parseSeedOrder('a\n---\nb\nc'))).toEqual({
+      after: 'a',
+      before: 'b',
+    });
+    expect(seedDividerPosition(parseSeedOrder('# c\n---\na'))).toEqual({
+      after: null,
+      before: 'a',
+    });
+    expect(seedDividerPosition(parseSeedOrder('a\n  ---  \n'))).toEqual({
+      after: 'a',
+      before: null,
+    });
+    expect(seedDividerPosition(parseSeedOrder('a\nb'))).toBeNull();
+  });
+
+  it('印は起票の順に効かず、ID として読まない', () => {
+    const result = readSeedCards(
+      [file('a.md', 'title: A'), file('b.md', 'title: B')],
+      parseSeedOrder('b\n---\na')
+    );
+    expect(result.ok && result.value.map((card) => card.id)).toEqual(['b', 'a']);
+  });
+
+  it('印が 2 つ以上なら order.txt の問題として返す', () => {
+    const result = readSeedCards([file('a.md', 'title: A')], parseSeedOrder('---\na\n---'));
+    expect(result).toEqual({
+      ok: false,
+      error: [
+        {
+          file: 'order.txt',
+          reason: '区切り線の印（---）が 2 つ以上あります。1 つだけ書いてください',
+        },
+      ],
+    });
   });
 });
 

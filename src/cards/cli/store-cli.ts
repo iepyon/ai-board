@@ -1,3 +1,6 @@
+import { parseSeedOrder, seedDividerPosition } from './seed-cards.js';
+import { describeCardError } from '../presenters/card-messages.js';
+import type { StoreCliParts } from '../composition.js';
 import { STORE_VERSION } from '../../infrastructure/document-store.js';
 import { isErr, type Result } from '../../shared/result.js';
 import type { StoreError } from '../../infrastructure/document-store.js';
@@ -14,7 +17,8 @@ import { describeStoreError } from '../../infrastructure/store-messages.js';
  *
  * - `init`: 空の置き場所に最初の文書（`board.yaml` と空の並び順）を書く
  * - `upgrade`: 古い版の置き場所の形の版（`board.yaml` の version）を今の版へ上げる。カードには触らない
- * - `seed`: seed のファイルから、まだ無いカードを起票する（`ai-board card seed` と同じ）
+ * - `seed`: seed のファイルから、まだ無いカードを起票する（`ai-board card seed` と同じ）。
+ *   起票の後、`order.txt` に区切り線の印（`---`）があり、置き場所の区切り線がまだ置かれていなければ、その位置に置く
  * - `check-branch`: カードのブランチが置き場所のファイルを変えていないかを確かめる。ループは push の前に走らせる
  *
  * カードの書き込みの口（AI に許す usecase）はここに無い。
@@ -28,7 +32,8 @@ Commands:
   upgrade               置き場所の形の版（.ai-board/board.yaml の version）を、この CLI の版へ上げて push する
                         （CLI を更新して「形の版が違う」と出たときに 1 度だけ打つ。カードの中身は書き換えない）
   seed [--from <dir>]   seed のファイル（既定は .ai-board/seed/）から、まだ無いカードを起票する
-                        （ai-board card seed と同じ）
+                        （ai-board card seed と同じ）。<dir>/order.txt に区切り線の印（---）の行があれば、
+                        区切り線がまだ置かれていない置き場所に限り、起票の後にその位置へアイデアの区切り線を置く
   check-branch <branch> 置き場所のブランチとの分岐点から <branch> までに、置き場所のファイル
                         （board.yaml・order.yaml・cards/<id>/card.md・cards/<id>/log/）の変更があれば
                         並べて 1 で終わる（計画 cards/<id>/plan.md の変更は通す）
@@ -43,6 +48,10 @@ export interface StoreCliDependencies {
   readonly runSeed: (dir: string) => Promise<number>;
   /** `seed` の既定のディレクトリ */
   readonly seedDir: string;
+  /** `seed` のディレクトリの起票する順のファイル（`order.txt`）を読む。無ければ null */
+  readonly readSeedOrder: (dir: string) => Promise<Result<string | null, string>>;
+  /** seed の区切り線を置く。既に置かれていれば動かさない */
+  readonly placeSeedDivider: StoreCliParts['placeSeedDivider'];
   /** 置き場所を読み込んでから、`branch` が変えた置き場所のファイルを返す */
   readonly checkBranch: (
     branch: string
@@ -116,17 +125,66 @@ async function runUpgrade(deps: StoreCliDependencies, io: StoreCliIo): Promise<n
   return 0;
 }
 
-function runSeed(
+async function runSeed(
   rest: readonly string[],
   deps: StoreCliDependencies,
   io: StoreCliIo
 ): Promise<number> {
-  if (rest.length === 0) return deps.runSeed(deps.seedDir);
-  const [flag, value, ...extra] = rest;
-  if (flag !== '--from' || value === undefined || value.startsWith('--') || extra.length > 0) {
-    return Promise.resolve(fail(io, '--from には seed のディレクトリを指定してください'));
+  let dir = deps.seedDir;
+  if (rest.length > 0) {
+    const [flag, value, ...extra] = rest;
+    if (flag !== '--from' || value === undefined || value.startsWith('--') || extra.length > 0) {
+      return fail(io, '--from には seed のディレクトリを指定してください');
+    }
+    dir = value;
   }
-  return deps.runSeed(value);
+
+  const seeded = await deps.runSeed(dir);
+  if (seeded !== 0) return seeded;
+  return placeDivider(dir, deps, io);
+}
+
+/**
+ * 起票を終えた後、`order.txt` の区切り線の印の位置へ区切り線を置く。印が無ければ何もしない。
+ * 起票は済んでいるので、置けなかったときも理由を 1 行出すだけで 0 で終わる（書き込みに失敗したときだけ 1）
+ */
+async function placeDivider(
+  dir: string,
+  deps: StoreCliDependencies,
+  io: StoreCliIo
+): Promise<number> {
+  const orderText = await deps.readSeedOrder(dir);
+  // 読めない order.txt は起票の段で問題として出て 0 以外で終わるので、ここには来ない
+  if (isErr(orderText) || orderText.value === null) return 0;
+
+  const position = seedDividerPosition(parseSeedOrder(orderText.value));
+  if (position === null) return 0;
+
+  const placed = await deps.placeSeedDivider(position);
+  if (isErr(placed))
+    return fail(io, `区切り線を置けませんでした: ${describeCardError(placed.error)}`);
+
+  switch (placed.value.type) {
+    case 'placed':
+      io.stdout(
+        `区切り線を ${describeSide(position.after, '先頭')} と ${describeSide(position.before, '末尾')} の間に置きました\n`
+      );
+      return 0;
+    case 'kept':
+      io.stdout('区切り線は既に置かれているので動かしませんでした\n');
+      return 0;
+    case 'not-idea':
+      io.stdout(
+        `${placed.value.id} が着手済みでアイデアの列に無いので、区切り線は置きませんでした（decide move-divider で置いてください）\n`
+      );
+      return 0;
+    default:
+      return 0;
+  }
+}
+
+function describeSide(id: string | null, edge: string): string {
+  return id ?? `列の${edge}`;
 }
 
 async function runCheckBranch(

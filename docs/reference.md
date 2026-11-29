@@ -160,6 +160,7 @@ ai-board decide move-divider --after <ref> --before <ref>   # 区切り線を動
 書いた判断で AI の番ができたら、同じセッションで `board-loop` の 1 周が続く（[ADR 0013](adr/0013-continue-loop-after-decide.md)）。
 
 アイデアの表は上ほど優先度が高く、区切り線より上が「次にやる」、下が「あとで考える」。新しいカードは末尾に付く。
+初めの区切り線は `ai-board store seed` が seed の `order.txt` の `---` の行（1 つまで）の位置に置く。区切り線が既に置かれている置き場所では動かさず、AI も使う `card seed --from` は印を読み飛ばす（区切り線は人の判断で、AI のカードの口からは書かない）。
 
 ## 計画ファイル
 

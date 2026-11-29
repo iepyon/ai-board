@@ -86,6 +86,7 @@ async function runStore(argv: readonly string[]): Promise<number> {
       ...createStoreCliParts(config, store),
       runSeed: (dir) => runCard(['seed', '--from', dir, '--root', root]),
       seedDir: path.join(root, BOARD_DIR, SEED_DIR),
+      readSeedOrder,
     },
     io
   );

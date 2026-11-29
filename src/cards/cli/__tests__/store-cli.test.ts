@@ -13,6 +13,9 @@ import {
   type GitStoreFixture,
 } from '../../../__tests__/git-store-fixture.js';
 import { isStoreFilePath } from '../../repositories/card-file-codec.js';
+import { createCardCliParts, createCardDependencies, placeSeedDivider } from '../../composition.js';
+import { ideaRows } from '../../../board/services/idea-tiers.js';
+import { createCardId } from '../../../shared/schemas/common.js';
 import {
   isStoreCommand,
   runStoreCli,
@@ -25,6 +28,10 @@ let store: GitDocumentStore;
 let stdout: string;
 let stderr: string;
 let seedCalls: string[];
+/** `seed` のディレクトリの order.txt（null なら無い） */
+let orderText: string | null;
+/** 試しの `runSeed` が起票するカード ID */
+let seedIds: string[];
 
 beforeEach(() => {
   fixture = createGitStoreFixture();
@@ -32,6 +39,8 @@ beforeEach(() => {
   stdout = '';
   stderr = '';
   seedCalls = [];
+  orderText = null;
+  seedIds = [];
 });
 
 afterEach(() => {
@@ -43,11 +52,19 @@ function deps(): StoreCliDependencies {
   return {
     initialize: () => store.initialize(initialDocuments()),
     upgrade: () => store.upgrade(),
-    runSeed: (dir) => {
+    runSeed: async (dir) => {
       seedCalls.push(dir);
-      return Promise.resolve(0);
+      const { writes } = createCardCliParts(store);
+      let at = Date.parse('2026-11-01T00:00:00.000Z');
+      for (const id of seedIds) {
+        const created = await writes.create({ title: id, id, createdAt: new Date((at += 1000)) });
+        if (!created.ok && created.error.type !== 'DuplicateCardId') return 1;
+      }
+      return 0;
     },
     seedDir: '/repo/.ai-board/seed',
+    readSeedOrder: () => Promise.resolve(ok(orderText)),
+    placeSeedDivider: (target) => placeSeedDivider(store, target),
     checkBranch: async (branch) => {
       const checked = await store.check();
       if (isErr(checked)) return checked;
@@ -138,6 +155,97 @@ describe('runStoreCli', () => {
       expect(await run(['seed'])).toBe(0);
       expect(await run(['seed', '--from', 'other'])).toBe(0);
       expect(seedCalls).toEqual(['/repo/.ai-board/seed', 'other']);
+    });
+
+    describe('区切り線の印', () => {
+      beforeEach(async () => {
+        store = await initializedStore(fixture);
+        seedIds = ['a', 'b', 'c'];
+      });
+
+      /** アイデアの表の並び（区切り線は ---） */
+      async function ideaOrder(): Promise<string[]> {
+        const reopened = fixture.open();
+        expect(await reopened.check()).toEqual(ok(undefined));
+        const cards = createCardDependencies(reopened);
+        const all = await cards.cardRepository.findAll();
+        const divider = await cards.ideaDividerRepository.get();
+        return ideaRows(
+          all.filter((card) => card.startedAt === null),
+          divider
+        ).map((row) => (row.kind === 'divider' ? '---' : row.id));
+      }
+
+      it('空の置き場所では、起票の後に印の直前と直後の間へ区切り線を置く', async () => {
+        orderText = '# 順\na\n---\nb\nc\n';
+
+        expect(await run(['seed'])).toBe(0);
+        expect(stdout).toContain('区切り線を a と b の間に置きました');
+        expect(await ideaOrder()).toEqual(['a', '---', 'b', 'c']);
+      });
+
+      it('印が先頭なら列の先頭に置く', async () => {
+        orderText = '---\na\nb\nc\n';
+
+        expect(await run(['seed'])).toBe(0);
+        expect(stdout).toContain('区切り線を 列の先頭 と a の間に置きました');
+        expect(await ideaOrder()).toEqual(['---', 'a', 'b', 'c']);
+      });
+
+      it('区切り線が既に置かれていれば動かさない', async () => {
+        orderText = 'a\n---\nb\nc\n';
+        expect(await run(['seed'])).toBe(0);
+        // 人が置き直した位置（b と c の間）を、もう一度の seed が上書きしない
+        stdout = '';
+        const moved = await store.transact('人が区切り線を動かす', () =>
+          createCardDependencies(store).moveIdeaDividerCommand({
+            after: createCardId('b'),
+            before: createCardId('c'),
+          })
+        );
+        expect(moved.ok).toBe(true);
+
+        expect(await run(['seed'])).toBe(0);
+        expect(stdout).toContain('区切り線は既に置かれているので動かしませんでした');
+        expect(await ideaOrder()).toEqual(['a', 'b', '---', 'c']);
+      });
+
+      it('印が無ければ区切り線を置かず、何も出さない', async () => {
+        orderText = 'a\nb\nc\n';
+
+        expect(await run(['seed'])).toBe(0);
+        expect(stdout).toBe('');
+        expect(await ideaOrder()).toEqual(['a', 'b', 'c', '---']);
+      });
+
+      it('印の隣のカードが着手済みなら置かずに理由を出し、0 で終わる', async () => {
+        orderText = 'a\n---\nb\nc\n';
+        await createCardCliParts(store).writes.create({
+          title: 'b',
+          id: 'b',
+          createdAt: new Date('2026-10-01T00:00:00.000Z'),
+        });
+        await store.transact('着手する', async () => {
+          const cards = createCardDependencies(store);
+          return cards.updateCardMetaCommand({
+            id: createCardId('b'),
+            patch: { startedAt: '2026-10-02T00:00:00.000Z' },
+          });
+        });
+
+        expect(await run(['seed'])).toBe(0);
+        expect(stdout).toContain(
+          'b が着手済みでアイデアの列に無いので、区切り線は置きませんでした'
+        );
+      });
+
+      it('起票が失敗したら区切り線を置かない', async () => {
+        orderText = 'a\n---\nb\n';
+        seedIds = ['Bad Id'];
+
+        expect(await run(['seed'])).toBe(1);
+        expect(stdout).not.toContain('区切り線');
+      });
     });
 
     it('--from に値が無ければ 1', async () => {

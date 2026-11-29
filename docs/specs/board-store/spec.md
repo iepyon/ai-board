@@ -48,10 +48,34 @@
 起票は `.ai-board/seed/order.txt`（1 行 1 ID）に書いた順に、書いていない題材はその後にファイル名の順に行い、起票の時刻を前のカードより必ず後にしなければならない (MUST)（アイデアは `rank` が無ければ起票の時刻の順に並ぶので、`rank` を書かずにこの順で並べる）。
 `order.txt` に題材の無い ID や同じ ID が 2 度あれば、1 枚も起票してはならない (SHALL NOT)。
 
+`order.txt` には区切り線の印の行 `---` を 1 つまで書ける。`ai-board store seed` は起票を終えた後、置き場所の区切り線がまだ一度も置かれていなければ、印の直前と直後の題材の間へ区切り線を置かなければならない (MUST)。
+区切り線が既に置かれている置き場所では動かしては SHALL NOT。印が 2 つ以上あれば、1 枚も起票してはならない (SHALL NOT)。
+`ai-board card seed --from` は印の行を読み飛ばし、区切り線を動かしては SHALL NOT（区切り線は人の判断で、AI も使うカードの口からは書かない）。
+
 #### Scenario: 空の置き場所に seed を入れる
 
 - **WHEN** `ai-board store init` の後に `ai-board store seed` を走らせる
 - **THEN** 置き場所のブランチに seed のカードの `card.md` を足すコミットが push され、`order.txt` の順にアイデアの列に並ぶ
+
+#### Scenario: order.txt に区切り線の印がある
+
+- **WHEN** `order.txt` が `a` / `---` / `b` の順で、空の置き場所に `ai-board store seed` を走らせる
+- **THEN** アイデアの列は `a`・区切り線・`b` の順になる
+
+#### Scenario: 区切り線が既に置かれている
+
+- **WHEN** 人が `decide move-divider` で区切り線を置いた置き場所に、印のある `order.txt` で `ai-board store seed` を走らせる
+- **THEN** 区切り線は人が置いた位置から動かない
+
+#### Scenario: 印が 2 つある
+
+- **WHEN** `order.txt` に `---` の行が 2 つある
+- **THEN** 1 枚も起票せず、`order.txt` の問題として伝えて 0 以外で終わる
+
+#### Scenario: AI のカードの口で入れる
+
+- **WHEN** 印のある `order.txt` で `ai-board card seed --from <dir>` を走らせる
+- **THEN** 題材は起票されるが、区切り線は動かない
 
 ### Requirement: 書き込みは置き場所のブランチへのコミットとして push する
 
