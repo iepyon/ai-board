@@ -9,13 +9,13 @@ board-view-friendly-colors
 board-view-loop-refresh
 restore-ci
 board-collab-flow
-board-events
 ---
 board-view-wait-accent
 decision-notify
 board-view-title-link
 board-view-relative-time
 refactor-cli-usecase-entry
+board-events
 retro-decisions
 status-stage-counts
 web-readonly-viewer
