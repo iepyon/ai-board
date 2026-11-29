@@ -1,15 +1,17 @@
 # store seed / card seed が起票する順（1 行 1 ID）。アイデアの列はこの順に並ぶ。
 # ここに無い題材は、この後にファイル名の順で続く。
-# 2026-11-29 の置き場所のアイデアの並び。--- の行が区切り線の印で、その上が「次にやる」、下が「あとで考える」。
+# 2026-11-30 の置き場所のアイデアの並び。--- の行が区切り線の印で、その上が「次にやる」、下が「あとで考える」。
 # 区切り線を置くのは ai-board store seed だけ（区切り線がまだ置かれていない置き場所に限る）。card seed は印を読み飛ばす。
 # 各ファイルの category: board = ボード改修 / harness = ハーネス整備 / refactor = リファクタリング
 
 board-view-idea-link
-board-view-wait-accent
+board-view-friendly-colors
 board-view-loop-refresh
 restore-ci
+board-collab-flow
 board-events
 ---
+board-view-wait-accent
 decision-notify
 board-view-title-link
 board-view-relative-time
