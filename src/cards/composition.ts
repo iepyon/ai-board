@@ -67,6 +67,10 @@ import {
   type LinkCardBranchCommand,
 } from './usecases/commands/link-card-branch.command.js';
 import {
+  createSetCardCategoryCommand,
+  type SetCardCategoryCommand,
+} from './usecases/commands/set-card-category.command.js';
+import {
   createCardWriteCommands,
   type CardWriteCommands,
 } from './usecases/commands/card-write.commands.js';
@@ -83,6 +87,8 @@ export interface CardDependencies {
   readonly updateCardBodyCommand: UpdateCardBodyCommand;
   /** ブランチの紐付け。`branch` だけを書き換える（AI の CLI はメタデータをこれでしか書かない） */
   readonly linkCardBranchCommand: LinkCardBranchCommand;
+  /** 種類を書く。`category` だけを書き換える（人の判断ではない） */
+  readonly setCardCategoryCommand: SetCardCategoryCommand;
   /** 人の判断（承認 / 差し戻し / 中止）を足す。AI の CLI（`ai-board card`）には渡さない */
   readonly appendReviewCommand: AppendReviewCommand;
   /** AI の 提出 / 再提出 を足す。着手とゲートの状態を確かめる */
@@ -107,7 +113,7 @@ export interface CardCliParts {
   /** 置き場所のカードを読む */
   readonly cards: Pick<CardDependencies, 'cardRepository'>;
   /**
-   * AI に許す書き込みだけ（起票・本文・ブランチの紐付け・提出 / 再提出・保留）。
+   * AI に許す書き込みだけ（起票・本文・ブランチの紐付け・種類・提出 / 再提出・保留）。
    * 人の判断を書く口（承認 / 差し戻し / 中止の追記と、`startedAt` / `skipGates` の書き換え）は無い
    */
   readonly writes: CardWriteCommands;
@@ -254,6 +260,7 @@ function assemble(
     updateCardMetaCommand,
     updateCardBodyCommand: createUpdateCardBodyCommand(cardRepository),
     linkCardBranchCommand: createLinkCardBranchCommand(updateCardMetaCommand),
+    setCardCategoryCommand: createSetCardCategoryCommand(cardRepository),
     appendReviewCommand: createAppendReviewCommand(cardRepository),
     submitReviewCommand: createSubmitReviewCommand(cardRepository),
     holdReviewCommand: createHoldReviewCommand(cardRepository),

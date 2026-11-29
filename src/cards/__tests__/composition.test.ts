@@ -38,6 +38,7 @@ function makeCard(overrides: Partial<Card> = {}): Card {
     skipGates: [],
     branch: BRANCH,
     pr: null,
+    category: null,
     rank: null,
     body: '## アイデア\n\nトークンを更新する\n',
     ...overrides,

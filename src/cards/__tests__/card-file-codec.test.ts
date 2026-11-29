@@ -36,6 +36,7 @@ describe('cardFileCodec', () => {
       skipGates: [],
       branch: null,
       pr: null,
+      category: 'harness',
       body: '## アイデア\n\n本文',
     };
     const file = cardFileCodec.toFile('cards', 'idea-a', data);
@@ -45,6 +46,16 @@ describe('cardFileCodec', () => {
       id: 'idea-a',
       data,
     });
+  });
+
+  it('category の無い card.md は category を null として読む（種類を足す前のカード）', () => {
+    const content =
+      '---\nid: idea-a\ntitle: A\ncreated: 2026-11-22T00:00:00.000Z\nskipGates: []\nbranch: null\npr: null\n---\n';
+    expect(cardFileCodec.toDocument('.ai-board/cards/idea-a/card.md', content)?.data).toMatchObject(
+      {
+        category: null,
+      }
+    );
   });
 
   it('判断の文書を log/ のファイルと行き来する', () => {

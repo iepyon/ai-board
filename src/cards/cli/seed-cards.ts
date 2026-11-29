@@ -4,6 +4,7 @@ import { CardIdSchema, type CardId } from '../../shared/schemas/common.js';
 import { CardFrontmatterSchema } from '../models/schemas/card.schema.js';
 import { normalizeBody } from '../repositories/card-markdown.js';
 import type { Card } from '../models/card.js';
+import { CARD_CATEGORIES, isCardCategory, type CardCategory } from '../models/category.js';
 import { isAborted, parseReviewLog, stripReviewSection } from '../services/review-log.js';
 
 // ============================================================
@@ -22,6 +23,8 @@ export interface SeedCard {
   readonly id: CardId;
   readonly title: string;
   readonly body: string;
+  /** 種類。書いていなければ null */
+  readonly category: CardCategory | null;
 }
 
 /** 読めなかったファイルと、その理由 */
@@ -48,7 +51,7 @@ export function parseSeedOrder(text: string): readonly string[] {
  *
  * - 起票する順は `order`（`SEED_ORDER_FILE` の ID の並び）に書いた ID が先にその順で、書いていない題材はその後にファイル名の順で続く。
  *   アイデアは起票の時刻の順に並ぶので（`rank` を書かない）、この順がそのままアイデアの並びになる
- * - 読むのは frontmatter の `id` と `title` と本文だけ。`id` は省けばファイル名から補い、
+ * - 読むのは frontmatter の `id` と `title` と `category`（種類。省けば null）と本文だけ。`id` は省けばファイル名から補い、
  *   書いてあればファイル名と一致しなければならない（`parseCard` と同じ決まり）。`title` は省けない
  *   （`parseCard` はファイル名で補うが、題材では書き忘れとして拒む）
  * - `rank`・`startedAt`・`skipGates`・`branch`・`pr`・`created` などは書いてあっても読まない。
@@ -146,12 +149,26 @@ function readSeedCard(file: SeedFile): Result<SeedCard, string> {
     return err(`frontmatter の id (${id.data}) がファイル名 (${fileId}) と一致しません`);
   }
 
+  const category = readSeedCategory(data['category']);
+  if (category === undefined) {
+    return err(
+      `category が不正です: ${String(data['category'])}（${CARD_CATEGORIES.join(' / ')} のどれかを書いてください）`
+    );
+  }
+
   return ok({
     file: file.name,
     id: id.data as CardId,
     title: title.data,
     body: normalizeBody(parsed.content),
+    category,
   });
+}
+
+/** 題材の `category`。書いていない（null・空）なら null、一覧の外なら undefined */
+function readSeedCategory(value: unknown): CardCategory | null | undefined {
+  if (value === undefined || value === null || value === '') return null;
+  return typeof value === 'string' && isCardCategory(value) ? value : undefined;
 }
 
 // ============================================================
@@ -184,7 +201,7 @@ function isStartedCard(card: Card): boolean {
 /**
  * カードを `seed` が読む形の 1 ファイルにする。名前は `<id>.md`。
  *
- * frontmatter は `id` と `title` だけを書く（`seed` が読むのはこの 2 つと本文だけなので、
+ * frontmatter は `id` と `title` と、種類があれば `category` だけを書く（`seed` が読むのはこれらと本文だけなので、
  * 着手やブランチや PR 番号が移ると誤解させない）。本文から `## レビュー` の節は除く。
  * 判断は元のリポジトリでの記録で、残すと起票の口（`createCardCommand`）が拒む。
  */
@@ -192,6 +209,10 @@ export function toSeedFile(card: Card): SeedFile {
   const body = stripReviewSection(card.body);
   return {
     name: `${card.id}${MARKDOWN_EXTENSION}`,
-    content: matter.stringify(body === '' ? '' : `\n${body}\n`, { id: card.id, title: card.title }),
+    content: matter.stringify(body === '' ? '' : `\n${body}\n`, {
+      id: card.id,
+      title: card.title,
+      ...(card.category === null ? {} : { category: card.category }),
+    }),
   };
 }

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { CardIdSchema } from '../../../shared/schemas/common.js';
 import { isRetiredReviewGate, REVIEW_GATES } from '../review.js';
+import { CARD_CATEGORIES } from '../category.js';
 
 const ReviewGateSchema = z.enum(REVIEW_GATES);
 
@@ -54,6 +55,8 @@ export const CardFrontmatterSchema = z.object({
   branch: nullableField(z.string().min(1).max(200)).default(null),
   /** レビュー要求の識別番号（GitHub の PR number） */
   pr: nullableField(z.number().int().positive()).default(null),
+  /** 種類（`category.ts`）。無ければ null */
+  category: nullableField(z.enum(CARD_CATEGORIES)).default(null),
   /** 並び順。無ければ created から補う */
   rank: nullableField(z.number().finite()).default(null),
 });

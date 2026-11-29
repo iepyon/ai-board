@@ -149,12 +149,12 @@
 
 ### 1. カードに種類を持たせ、`ai-board card` から書けるようにする
 
-- [ ] `src/cards/models/category.ts` に `CARD_CATEGORIES`・`CardCategory`・`isCardCategory`・`categoryLabel` を作り、`card.schema.ts` の frontmatter に `category`（null を許す）を足す。`Card` の型に `category` を足す
-- [ ] `card-files.ts` の `parseCardFile` / `serializeCardFile` と、`card-markdown.ts` の `parseCard` / `serializeCard` に `category` を足す。`category` の行が無い `card.md` を null として読むテストを足す
-- [ ] 起票の usecase に `category` を足し、種類を書く usecase（`setCategory`）を足して `CardCliDependencies.writes` に渡す（`composition.ts` で組む）。人の判断の口は渡さないまま保つ
-- [ ] `card-cli.ts` に `create --category` と `category <id> <値> | --clear` を足し、使い方の文言を直す。`seed-cards.ts` が `category` を読み、`export` が書くようにする
-- [ ] テストを足す: 起票で種類を付ける、一覧の外の値を拒む（何も書かない）、`card category` で変える / 外す（`## レビュー` が変わらない）、seed / export の往復、エラーの presenters の網羅
-- [ ] 仕様の差分を `docs/specs/card-category/spec.md` に写す（`# card-category Specification` / `## Purpose` / `## Requirements` の形で作る）
+- [x] `src/cards/models/category.ts` に `CARD_CATEGORIES`・`CardCategory`・`isCardCategory`・`categoryLabel` を作り、`card.schema.ts` の frontmatter に `category`（null を許す）を足す。`Card` の型に `category` を足す
+- [x] `card-files.ts` の `parseCardFile` / `serializeCardFile` と、`card-markdown.ts` の `parseCard` / `serializeCard` に `category` を足す。`category` の行が無い `card.md` を null として読むテストを足す
+- [x] 起票の usecase に `category` を足し、種類を書く usecase（`setCategory`）を足して `CardCliDependencies.writes` に渡す（`composition.ts` で組む）。人の判断の口は渡さないまま保つ
+- [x] `card-cli.ts` に `create --category` と `category <id> <値> | --clear` を足し、使い方の文言を直す。`seed-cards.ts` が `category` を読み、`export` が書くようにする
+- [x] テストを足す: 起票で種類を付ける、一覧の外の値を拒む（何も書かない）、`card category` で変える / 外す（`## レビュー` が変わらない）、seed / export の往復、エラーの presenters の網羅
+- [x] 仕様の差分を `docs/specs/card-category/spec.md` に写す（`# card-category Specification` / `## Purpose` / `## Requirements` の形で作る）
 
 ### 2. ボードに種類を出す
 
@@ -185,10 +185,14 @@
 ## 人に判断してほしいこと
 
 - **置き場所の形の版を上げるか。** 上げないと、古い CLI がカードを書き直したときに種類が消えうる。上げると、古い CLI はカードを読めなくなる。既定: 上げない（消えても `card category` で付け直せる）
+  - → 回答（2026-11-29、plan 承認）: 理由なしで承認（既定のまま進む）
 - **既にあるカードへの種類の付け方。** 既定: このカードでは付けない。マージの後に人が頼めば、AI が会話で出した案（ボード改修 = `board-view-*` 7 枚・`status-stage-counts`・`web-readonly-viewer`・`decision-notify`・`board-events`・`retro-decisions`、ハーネス整備 = `new-review`・`restore-ci`、リファクタリング = `refactor-cli-usecase-entry`）のとおりに `card category` で付ける
   - → 回答（2026-11-29、plan 差し戻し）: シードを現時点ので，分類できるように。マージ後にseedからもう一度入れ直します
 - **seed の区切り線。** `order.txt` は区切り線を書けないので、入れ直した後の区切り線は今の位置（`board-events` と `decision-notify` の間）にならない。既定: 書けるようにはせず、入れ直した後に人が `decide move-divider` で `board-events` と `decision-notify` の間へ置き直す
+  - → 回答（2026-11-29、plan 承認）: 理由なしで承認（既定のまま進む）
 - **ページでの見せ方。** 既定: アイデアにラベルを出すだけにし、種類で並べ替え・絞り込み・数えることはしない
+  - → 回答（2026-11-29、plan 承認）: 理由なしで承認（既定のまま進む）
 - **項目の名前。** カードの本文では `kind` と書いたが、コードの中の `kind`（アイデアの行の区別・判断の種別）と紛れるので `category` にする。既定: `category`
+  - → 回答（2026-11-29、plan 承認）: 理由なしで承認（既定のまま進む）
 
 既定と違う答えは plan 差し戻しの理由で返してください（plan 承認は、回答の無い項目をすべて既定のまま進めると読みます）。

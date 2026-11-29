@@ -89,6 +89,7 @@ describe('createPrStateSource', () => {
         skipGates: [],
         branch: id,
         pr: pr as PullRequestNumber | null,
+        category: null,
         rank: null,
         body: '',
       };

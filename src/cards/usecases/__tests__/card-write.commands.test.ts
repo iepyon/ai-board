@@ -11,6 +11,7 @@ import { createCreateCardCommand } from '../commands/create-card.command.js';
 import { createUpdateCardBodyCommand } from '../commands/update-card-body.command.js';
 import { createSubmitReviewCommand } from '../commands/submit-review.command.js';
 import { createHoldReviewCommand } from '../commands/hold-review.command.js';
+import { createSetCardCategoryCommand } from '../commands/set-card-category.command.js';
 import { appendReviewEntry } from '../../services/review-log.js';
 
 // ============================================================
@@ -58,6 +59,7 @@ function card(id: string, overrides: Partial<Card> = {}): Card {
     skipGates: ['plan'],
     branch: null,
     pr: null,
+    category: null,
     rank: null,
     body: '',
     ...overrides,
@@ -81,6 +83,7 @@ function writes() {
     createCardCommand: createCreateCardCommand(repository),
     updateCardBodyCommand: createUpdateCardBodyCommand(repository),
     linkCardBranchCommand: linkBranch(),
+    setCardCategoryCommand: createSetCardCategoryCommand(repository),
     submitReviewCommand: createSubmitReviewCommand(repository),
     holdReviewCommand: createHoldReviewCommand(repository),
   });
@@ -118,6 +121,47 @@ describe('createLinkCardBranchCommand', () => {
 });
 
 // ============================================================
+// 種類
+// ============================================================
+
+describe('createSetCardCategoryCommand', () => {
+  it('category だけを書き換え、startedAt・skipGates・本文の ## レビュー は保つ', async () => {
+    const body = '## レビュー\n\n### 2026-11-03T00:00:00.000Z plan 提出\n\n理由\n';
+    repository.cards.set('a', card('a', { body }));
+
+    const set = await createSetCardCategoryCommand(repository)({
+      id: 'a' as CardId,
+      category: 'harness',
+    });
+
+    expect(set.ok).toBe(true);
+    expect(repository.cards.get('a')).toMatchObject({
+      category: 'harness',
+      startedAt: '2026-11-02T00:00:00.000Z',
+      skipGates: ['plan'],
+      body,
+    });
+  });
+
+  it('null で種類を外す', async () => {
+    repository.cards.set('a', card('a', { category: 'refactor' }));
+
+    await createSetCardCategoryCommand(repository)({ id: 'a' as CardId, category: null });
+
+    expect(repository.cards.get('a')?.category).toBeNull();
+  });
+
+  it('無いカードは CardNotFound', async () => {
+    const result = await createSetCardCategoryCommand(repository)({
+      id: 'none' as CardId,
+      category: 'board',
+    });
+
+    expect(result).toMatchObject({ ok: false, error: { type: 'CardNotFound', id: 'none' } });
+  });
+});
+
+// ============================================================
 // 書き込みの 1 操作とコミットのメッセージ
 // ============================================================
 
@@ -126,8 +170,11 @@ describe('createCardWriteCommands', () => {
     const w = writes();
     const at = new Date('2026-11-06T00:00:00.000Z');
 
-    await w.create({ title: 'x', id: 'a', createdAt: at });
+    await w.create({ title: 'x', id: 'a', createdAt: at, category: 'board' });
+    expect(repository.cards.get('a')?.category).toBe('board');
     await w.replaceBody({ id: 'a' as CardId, body: '本文' });
+    await w.setCategory({ id: 'a' as CardId, category: 'refactor' });
+    await w.setCategory({ id: 'a' as CardId, category: null });
     await w.linkBranch({ id: 'a' as CardId, branch: 'feat/secret' });
     await w.linkBranch({ id: 'a' as CardId, branch: null });
     repository.cards.set('a', { ...repository.cards.get('a')!, startedAt: at.toISOString() });
@@ -136,6 +183,8 @@ describe('createCardWriteCommands', () => {
     expect(commits).toEqual([
       'a を作る',
       'a の本文を差し替える',
+      'a に種類を付ける',
+      'a の種類を外す',
       'a にブランチを紐付ける',
       'a のブランチを外す',
       'a に plan 提出 を足す',

@@ -66,6 +66,7 @@ export function parseCard(filePath: string, raw: string): Card | null {
     skipGates: frontmatter.skipGates,
     branch: frontmatter.branch,
     pr: frontmatter.pr as PullRequestNumber | null,
+    category: frontmatter.category,
     rank: frontmatter.rank,
     body: normalizeBody(parsed.content),
   };
@@ -86,6 +87,7 @@ export function serializeCard(card: Card): string {
     skipGates: card.skipGates,
     branch: card.branch,
     pr: card.pr,
+    category: card.category,
     // 並べ替えたことの無いカードに null の行を足さない（保存し直しても差分を生まない）
     ...(card.rank === null ? {} : { rank: card.rank }),
   };

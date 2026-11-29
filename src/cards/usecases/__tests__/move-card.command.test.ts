@@ -80,6 +80,7 @@ function addCard(id: string, day: number, rank: number | null = null): void {
     skipGates: [],
     branch: null,
     pr: null,
+    category: null,
     rank,
     body: '',
   });

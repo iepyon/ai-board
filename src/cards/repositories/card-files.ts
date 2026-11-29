@@ -31,7 +31,7 @@ import {
  * この形に写してから使う（`doc-card.repository.ts`）。
  *
  * ```
- * card.md                                 frontmatter（id, title, created, skipGates, branch, pr）と本文
+ * card.md                                 frontmatter（id, title, created, skipGates, branch, pr, category）と本文
  * log/<時刻>.<gate>.<種別>.md              判断 1 件。中身は理由の本文
  * order.yaml                              rank とアイデアの区切り線
  * ```
@@ -436,6 +436,7 @@ export function parseCardFile(id: string, raw: string): ParsedCardFile | null {
     skipGates: data['skipGates'],
     branch: data['branch'],
     pr: data['pr'],
+    category: data['category'],
   });
 
   if (!result.success) {
@@ -457,6 +458,7 @@ export function parseCardFile(id: string, raw: string): ParsedCardFile | null {
       skipGates: frontmatter.skipGates,
       branch: frontmatter.branch,
       pr: frontmatter.pr as PullRequestNumber | null,
+      category: frontmatter.category,
     },
     body: stripReviewSection(parsed.content),
   };
@@ -471,6 +473,7 @@ export function serializeCardFile(fields: CardFileFields, body: string): string 
     skipGates: fields.skipGates,
     branch: fields.branch,
     pr: fields.pr,
+    category: fields.category,
   };
   const normalized = trimNewlines(body);
 
@@ -721,6 +724,7 @@ export interface CardDocument {
   readonly skipGates: readonly string[];
   readonly branch: string | null;
   readonly pr: number | null;
+  readonly category: string | null;
   readonly body: string;
 }
 
@@ -732,6 +736,7 @@ function cardDocumentOf(fields: CardFileFields, body: string): CardDocument {
     skipGates: [...fields.skipGates],
     branch: fields.branch,
     pr: fields.pr,
+    category: fields.category,
     body: trimNewlines(body),
   };
 }
@@ -741,7 +746,7 @@ function cardDocumentOf(fields: CardFileFields, body: string): CardDocument {
  */
 export function cardMarkdownFromDocument(data: Readonly<Record<string, unknown>>): string {
   const frontmatter: Record<string, unknown> = {};
-  for (const key of ['id', 'title', 'created', 'skipGates', 'branch', 'pr']) {
+  for (const key of ['id', 'title', 'created', 'skipGates', 'branch', 'pr', 'category']) {
     if (data[key] !== undefined) frontmatter[key] = data[key];
   }
   const body = typeof data['body'] === 'string' ? trimNewlines(data['body']) : '';

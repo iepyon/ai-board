@@ -34,6 +34,7 @@ function makeCard(overrides: Partial<Card> = {}): Card {
     skipGates: [],
     branch: null,
     pr: null,
+    category: null,
     rank: null,
     body: '',
     ...overrides,
@@ -67,6 +68,7 @@ describe('DocCardRepository', () => {
       skipGates: [],
       branch: 'b',
       pr: 3,
+      category: null,
       body: '## アイデア\n\n本文',
     });
     expect(await repository.findById(ID)).toEqual(card);
