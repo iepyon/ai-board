@@ -142,12 +142,12 @@ AI は実装を終えたら、動かした証拠を PR の本文に書き、計�
 
 ### 1. 段から `review` を外す（コード）
 
-- [ ] `src/board/services/impl-step.ts` の `ImplStep` を `'task' | 'close'` にし、`resolveImplStep` から `## AI レビュー` 節の判定を外す（docstring の表も直す）
-- [ ] `src/board/models/loop-step.ts` に `LOOP_PAST_IMPL_STEPS = ['review']` を足し、`LOOP_IMPL_STEPS` を `['task', 'close']` にする。`LoopStep.step` の型は過去の段も含め、`isLoopImplStep` は今の段だけを通す。`agent` / `failed` / `unknown` の docstring から `board-reviewer` を外す
-- [ ] `src/board/repositories/loop-history.repository.ts` の Zod を今と過去の段の両方にし、`Same<LoopImplStep, ImplStep>` の突き合わせを今の段で保つ
-- [ ] `src/board/services/next-action.ts`・`src/board/cli/decide-cli.ts`・`src/board/usecases/commands/decide.command.ts`・`src/board/services/stage-resolver.ts`・`src/board/models/plan-task.ts` の docstring とコメントから AI レビューの段と `board-reviewer` を外す
-- [ ] テストを直す・足す: `impl-step.test.ts`（全部倒れたら `## AI レビュー` 節の有無によらず `close`）、ループの記録のテスト（`--step review` を拒む、過去の `review` の記録を読む）、`status-cli.test.ts`・`plan-task.test.ts`・`stage-resolver.test.ts` の該当箇所
-- [ ] 仕様の差分を `docs/specs/board-stages/spec.md`・`docs/specs/card-review-authority/spec.md`・`docs/specs/loop-activity/spec.md` に写す
+- [x] `src/board/services/impl-step.ts` の `ImplStep` を `'task' | 'close'` にし、`resolveImplStep` から `## AI レビュー` 節の判定を外す（docstring の表も直す）
+- [x] `src/board/models/loop-step.ts` に `LOOP_PAST_IMPL_STEPS = ['review']` を足し、`LOOP_IMPL_STEPS` を `['task', 'close']` にする。`LoopStep.step` の型は過去の段も含め、`isLoopImplStep` は今の段だけを通す。`agent` / `failed` / `unknown` の docstring から `board-reviewer` を外す
+- [x] `src/board/repositories/loop-history.repository.ts` の Zod を今と過去の段の両方にし、`Same<LoopImplStep, ImplStep>` の突き合わせを今の段で保つ
+- [x] `src/board/services/next-action.ts`・`src/board/cli/decide-cli.ts`・`src/board/usecases/commands/decide.command.ts`・`src/board/services/stage-resolver.ts`・`src/board/models/plan-task.ts` の docstring とコメントから AI レビューの段と `board-reviewer` を外す
+- [x] テストを直す・足す: `impl-step.test.ts`（全部倒れたら `## AI レビュー` 節の有無によらず `close`）、ループの記録のテスト（`--step review` を拒む、過去の `review` の記録を読む）、`status-cli.test.ts`・`plan-task.test.ts`・`stage-resolver.test.ts` の該当箇所
+- [x] 仕様の差分を `docs/specs/board-stages/spec.md`・`docs/specs/card-review-authority/spec.md`・`docs/specs/loop-activity/spec.md` に写す
 
 ### 2. 手順書とドキュメントから AI レビューの段を外す
 
@@ -168,6 +168,8 @@ AI は実装を終えたら、動かした証拠を PR の本文に書き、計�
 ## 人に判断してほしいこと
 
 - **外した後のレビュー。** `new-review` が入るまで、AI による差分のレビューは無く、PR中 の人のレビューだけになる。既定: このカードでは代わりのレビュー（締めの段の `/code-review` など）を入れない
+  - → 回答（2026-11-29、plan 承認）: 理由なしで承認（既定のまま進む）
 - **`ai-board loop` の `--agent` と結果の `failed`。** 既定: 記録の形を変えないよう残し、`board-reviewer` の名前だけを docstring と文言から外す（`new-review` でそのまま使える）
+  - → 回答（2026-11-29、plan 承認）: 理由なしで承認（既定のまま進む）
 
 既定と違う答えは plan 差し戻しの理由で返してください（plan 承認は、回答の無い項目をすべて既定のまま進めると読みます）。

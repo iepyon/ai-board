@@ -525,11 +525,11 @@ describe('ai-board status --json の next.step', () => {
     expect(reader.calls).toEqual([['impl', 'impl-branch']]);
   });
 
-  it('倒し終えて AI レビュー節が無ければ review、締め済みなら close を載せる', async () => {
+  it('倒し終えたら AI レビュー節が無くても close、締め済みも close を載せる', async () => {
     await writeCard('impl', IMPLING, review('承認'));
 
-    const toReview = await runJsonWith(stubPlanReader({ location: 'active', text: '- [x] 1\n' }));
-    expect(toReview.next?.step).toBe('review');
+    const done = await runJsonWith(stubPlanReader({ location: 'active', text: '- [x] 1\n' }));
+    expect(done.next?.step).toBe('close');
 
     stdout = '';
     const closed = await runJsonWith(stubPlanReader({ location: 'closed' }));
@@ -645,7 +645,7 @@ describe('ai-board status', () => {
 
     expect(await run([], stubProvider(), reader)).toBe(0);
 
-    expect(stdout).toContain('次の一手: implement impl 段=review（計画が承認されている）');
+    expect(stdout).toContain('次の一手: implement impl 段=close（計画が承認されている）');
   });
 
   it('進められるカードが無ければ、次の一手は なし', async () => {

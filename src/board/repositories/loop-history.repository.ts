@@ -4,7 +4,7 @@ import { CardIdSchema } from '../../shared/schemas/common.js';
 import {
   LOOP_ACTIONS,
   LOOP_ID_PATTERN,
-  LOOP_IMPL_STEPS,
+  LOOP_RECORDED_IMPL_STEPS,
   LOOP_RESULTS,
   type LoopCurrentAction,
   type LoopFinishResult,
@@ -51,7 +51,7 @@ type Same<A, B> = [A] extends [B] ? ([B] extends [A] ? true : never) : never;
 
 /**
  * `LoopCurrentAction`（今の手）と `NextActionKind`、`LoopImplStep` と `ImplStep` が食い違えば、ここで型エラーになる。
- * 過去の手（`LOOP_PAST_ACTIONS`）は記録を読むためだけにあり、次の一手とは突き合わせない。
+ * 過去の手（`LOOP_PAST_ACTIONS`）と過去の段（`LOOP_PAST_IMPL_STEPS`）は記録を読むためだけにあり、次の一手とは突き合わせない。
  * `ai-board loop start` は受け付ける手と段の一覧を実行時の値として要るので、型と配列を 2 か所に持つ。そのための縛り
  */
 export const LOOP_VOCABULARY_IN_SYNC: Same<LoopCurrentAction, NextActionKind> &
@@ -125,7 +125,7 @@ const LoopStepSchema = z
     loop: z.string().regex(LOOP_ID_PATTERN),
     cardId: CardIdSchema,
     action: z.enum(LOOP_ACTIONS),
-    step: z.enum(LOOP_IMPL_STEPS).nullable(),
+    step: z.enum(LOOP_RECORDED_IMPL_STEPS).nullable(),
     agent: z.string().min(1).max(200).nullable(),
     startedAt: TimeSchema,
     finishedAt: TimeSchema.nullable(),
