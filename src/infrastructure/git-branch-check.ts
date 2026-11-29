@@ -15,8 +15,9 @@ export type BranchCheckError =
   | { readonly type: 'BranchCheckFailed'; readonly message: string };
 
 /**
- * 置き場所の先頭（`storeHead`。`GitDocumentStore.check()` の後の `headCommit()`）と `branch` の分岐点から
- * `branch` までの差分（`git diff --name-only <置き場所>...<branch>`）のうち、置き場所のファイルを返す。
+ * 比べる相手（`storeHead`。コードの `store.planBranch` の先頭で、置き場所が同じブランチなら置き場所の先頭。
+ * `resolvePlanCommit` が決める）と `branch` の分岐点から `branch` までの差分（`git diff --name-only <相手>...<branch>`）の
+ * うち、置き場所のファイルを返す。置き場所が専用ブランチのときは、カードのブランチと共通の祖先が無いので、置き場所の先頭とは比べない。
  *
  * コミットごとには見ない。main を取り込んだマージのコミットは、取り込んだ置き場所のファイルの変更を含むが、
  * 分岐点からの差分には出ないので、誤って止めない。

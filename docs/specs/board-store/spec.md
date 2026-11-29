@@ -68,8 +68,8 @@ push が通らず、取り直した先頭が動いていなければ（権限が
 
 ### Requirement: カードのブランチは置き場所のファイルを変えない
 
-システムは `ai-board store check-branch <branch>` で、置き場所のブランチとの分岐点と `<branch>` の差分（`git diff --name-only <分岐点> <branch>`）に置き場所のファイル（`board.yaml`・`order.yaml`・`cards/<id>/card.md`・`cards/<id>/log/`）があれば、そのファイルを並べて 0 以外で終わらなければならない (MUST)。
-コミットごとに見ては SHALL NOT（main を取り込んだマージのコミットで誤って止めないため）。
+システムは `ai-board store check-branch <branch>` で、`store.planBranch` との分岐点と `<branch>` の差分（`git diff --name-only <store.planBranch>...<branch>`）に置き場所のファイル（`board.yaml`・`order.yaml`・`cards/<id>/card.md`・`cards/<id>/log/`）があれば、そのファイルを並べて 0 以外で終わらなければならない (MUST)。
+コミットごとに見ては SHALL NOT（`store.planBranch` を取り込んだマージのコミットで誤って止めないため）。
 `cards/<id>/plan.md` の変更は拒んでは SHALL NOT（計画はカードのブランチに載せるため）。
 
 #### Scenario: ブランチでカードを書き換えた
@@ -79,7 +79,7 @@ push が通らず、取り直した先頭が動いていなければ（権限が
 
 #### Scenario: main を取り込んだブランチ
 
-- **WHEN** カードのブランチが、置き場所のファイルを変えた main をマージで取り込んでいるが、ブランチ自身は置き場所のファイルを変えていない
+- **WHEN** カードのブランチが、置き場所のファイルを変えた `store.planBranch`（置き場所が main と同居の形）をマージで取り込んでいるが、ブランチ自身は置き場所のファイルを変えていない
 - **THEN** 0 で終わる
 
 ### Requirement: 共有しない控えと記録は手元に置く

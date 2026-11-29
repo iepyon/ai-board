@@ -8,7 +8,7 @@ import { describeStoreError } from '../../infrastructure/store-messages.js';
 // ============================================================
 
 /**
- * カードの置き場所は、git の置き場所のブランチ（既定は `origin` の `main`）の `.ai-board/` のファイルにある。
+ * カードの置き場所は、git の置き場所のブランチ（既定は `origin` の `ai-board-data`）の `.ai-board/` のファイルにある。
  * カードの読み書きは `ai-board card` / `decide` が直接 push するので、ここには置き場所そのものの準備と検査だけを置く。
  *
  * - `init`: 空の置き場所に最初の文書（`board.yaml` と空の並び順）を書く
