@@ -114,11 +114,11 @@
 
 ### 1. order.txt の区切り線の印を読み、store seed が区切り線を置く
 
-- [ ] `seed-cards.ts` の `parseSeedOrder` が `---` の行を区切り線の印として読み、ID の並びと区切り線の位置（直前と直後の ID）を返す。印が 2 つ以上なら `readSeedCards` が `SEED_ORDER_FILE` の問題として返す。`card seed` は印を読み飛ばす
-- [ ] `composition.ts` の `store` の口に `placeSeedDivider(dir)` を足す（置き場所の区切り線が null のときだけ、`moveIdeaDividerCommand` で印の位置へ動かす）。`CardCliParts.writes` には足さない
-- [ ] `store-cli.ts` の `seed` が、起票が 0 で終わった後に `placeSeedDivider` を呼び、置いた / 動かさなかった / 置けなかった理由を 1 行出す。`cli-main.ts` で組む
-- [ ] テストを足す: 印の読み方（先頭・途中・末尾・無し・2 つ）、空の置き場所で印の位置に置く、既に置かれていれば動かさない、`card seed` は動かさない、印の前後が着手済みなら置かずに理由を出す
-- [ ] 仕様の差分を `docs/specs/board-store/spec.md` に写す
+- [x] `seed-cards.ts` の `parseSeedOrder` が `---` の行を区切り線の印として読み、ID の並びと区切り線の位置（直前と直後の ID）を返す。印が 2 つ以上なら `readSeedCards` が `SEED_ORDER_FILE` の問題として返す。`card seed` は印を読み飛ばす
+- [x] `composition.ts` の `store` の口に `placeSeedDivider(dir)` を足す（置き場所の区切り線が null のときだけ、`moveIdeaDividerCommand` で印の位置へ動かす）。`CardCliParts.writes` には足さない
+- [x] `store-cli.ts` の `seed` が、起票が 0 で終わった後に `placeSeedDivider` を呼び、置いた / 動かさなかった / 置けなかった理由を 1 行出す。`cli-main.ts` で組む
+- [x] テストを足す: 印の読み方（先頭・途中・末尾・無し・2 つ）、空の置き場所で印の位置に置く、既に置かれていれば動かさない、`card seed` は動かさない、印の前後が着手済みなら置かずに理由を出す
+- [x] 仕様の差分を `docs/specs/board-store/spec.md` に写す
 
 ### 2. 同梱の seed とドキュメントを直す
 
@@ -136,8 +136,12 @@
 ## 人に判断してほしいこと
 
 - **区切り線を置く口。** 既定: 人の操作である `store seed` だけが置き、AI も使う `card seed --from` は印を読み飛ばすだけにする
+  - → 回答（2026-11-29、plan 承認）: 理由なしで承認（既定のまま進む）
 - **既に区切り線がある置き場所。** 既定: 動かさない（人が置き直した位置を残す）。入れ直すたびに印の位置へ戻したいなら、動かす方へ変える
+  - → 回答（2026-11-29、plan 承認）: 理由なしで承認（既定のまま進む）
 - **`card export` での書き出し。** 既定: 区切り線の位置（`order.txt`）は書き出さない
+  - → 回答（2026-11-29、plan 承認）: 理由なしで承認（既定のまま進む）
 - **印の書き方。** 既定: `---`
+  - → 回答（2026-11-29、plan 承認）: 理由なしで承認（既定のまま進む）
 
 既定と違う答えは plan 差し戻しの理由で返してください（plan 承認は、回答の無い項目をすべて既定のまま進めると読みます）。

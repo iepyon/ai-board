@@ -22,6 +22,9 @@ import {
   ORDER_ID,
   orderDocumentData,
 } from './repositories/card-files.js';
+import type { MoveCardError } from './errors/card-errors.js';
+import { transactCardWrite } from './usecases/commands/transact-card-write.js';
+import { createCardId, type CardId } from '../shared/schemas/common.js';
 import type { PrNumberWriter } from '../infrastructure/pr-fetcher.js';
 import type { CardRepository } from './repositories/card.repository.js';
 import type { IdeaDividerRepository } from './repositories/idea-divider.repository.js';
@@ -208,11 +211,33 @@ export function initialBoardDocuments(): readonly {
   ];
 }
 
+/** seed の区切り線の位置（`order.txt` の印の直前と直後の ID。端なら null） */
+export interface SeedDividerTarget {
+  readonly after: string | null;
+  readonly before: string | null;
+}
+
+/**
+ * seed の区切り線を置いた結果。`placed` は置いた、`kept` は既に置かれていたので動かさなかった、
+ * `not-idea` は印の隣のカードが着手済みで、アイデアの間に置けなかった
+ */
+export type SeedDividerOutcome =
+  | { readonly type: 'placed' }
+  | { readonly type: 'kept' }
+  | { readonly type: 'not-idea'; readonly id: string };
+
 /** `ai-board store` の `init` と `check-branch` の口 */
 export interface StoreCliParts {
   readonly initialize: () => Promise<Result<void, StoreError>>;
   /** 置き場所の形の版を今の版へ上げる。既に今の版なら `current` */
   readonly upgrade: () => Promise<Result<'upgraded' | 'current', StoreError>>;
+  /**
+   * seed の `order.txt` の印の位置へ、アイデアの区切り線を置く（`ai-board store seed` だけが使う）。
+   * 区切り線が既に置かれていれば動かさない。AI のカードの口（`CardCliParts.writes`）には渡さない
+   */
+  readonly placeSeedDivider: (
+    target: SeedDividerTarget
+  ) => Promise<Result<SeedDividerOutcome, MoveCardError>>;
   readonly checkBranch: (
     branch: string
   ) => Promise<Result<readonly string[], StoreError | BranchCheckError>>;
@@ -223,6 +248,7 @@ export function createStoreCliParts(config: AppConfig, store: GitDocumentStore):
   return {
     initialize: () => store.initialize(initialBoardDocuments()),
     upgrade: () => store.upgrade(),
+    placeSeedDivider: (target) => placeSeedDivider(store, target),
     checkBranch: async (branch) => {
       const checked = await store.check();
       if (isErr(checked)) return checked;
@@ -270,4 +296,38 @@ function assemble(
     moveCardCommand: createMoveCardCommand(order),
     moveIdeaDividerCommand: createMoveIdeaDividerCommand(order),
   };
+}
+
+/**
+ * seed の区切り線を、書き込みの 1 操作の中で置く。区切り線の rank が null（一度も置いていない）ときだけ動かし、
+ * 人が置いた位置は上書きしない。印の隣のカードが着手済み（アイデアでない）なら置かない。
+ * 動かし方は人の判断（`decide move-divider`）と同じ並べ替えの usecase を使う
+ */
+export async function placeSeedDivider(
+  store: DocumentStore,
+  target: SeedDividerTarget
+): Promise<Result<SeedDividerOutcome, MoveCardError>> {
+  const cards = createCardDependencies(store);
+  return transactCardWrite<SeedDividerOutcome, MoveCardError>(
+    store,
+    '区切り線を seed の位置に置く',
+    async () => {
+      if ((await cards.ideaDividerRepository.get()) !== null) return ok({ type: 'kept' });
+
+      const ids = { after: toId(target.after), before: toId(target.before) };
+      for (const id of [ids.after, ids.before]) {
+        if (id === null) continue;
+        const card = await cards.cardRepository.findById(id);
+        if (card === null) return err({ type: 'CardNotFound', id });
+        if (card.startedAt !== null) return ok({ type: 'not-idea', id });
+      }
+
+      const moved = await cards.moveIdeaDividerCommand(ids);
+      return moved.ok ? ok({ type: 'placed' }) : moved;
+    }
+  );
+}
+
+function toId(raw: string | null): CardId | null {
+  return raw === null ? null : createCardId(raw);
 }

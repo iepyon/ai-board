@@ -38,12 +38,38 @@ const MARKDOWN_EXTENSION = '.md';
 /** 題材のディレクトリで、起票する順を 1 行 1 ID で書くファイル（`*.md` ではないので題材としては読まない） */
 export const SEED_ORDER_FILE = 'order.txt';
 
-/** 起票する順のファイルを ID の並びにする。空行と `#` で始まる行は読み飛ばす */
+/** 起票する順のファイルで、アイデアの区切り線の位置を表す印の行 */
+export const SEED_DIVIDER_MARK = '---';
+
+/**
+ * 起票する順のファイルを ID の並びにする。空行と `#` で始まる行は読み飛ばす。
+ * 区切り線の印（`SEED_DIVIDER_MARK`）の行は、位置を残すために並びの中にそのまま入る（ID としては読まない）
+ */
 export function parseSeedOrder(text: string): readonly string[] {
   return text
     .split(/\r?\n/)
     .map((line) => line.trim())
     .filter((line) => line !== '' && !line.startsWith('#'));
+}
+
+/** seed の区切り線の位置。印の直前と直後の ID（端なら null） */
+export interface SeedDividerPosition {
+  readonly after: string | null;
+  readonly before: string | null;
+}
+
+/**
+ * 並び（`parseSeedOrder` の結果）から区切り線の印の位置を読む。印が無ければ null。
+ * 印が 2 つ以上ある並びは `readSeedCards` が問題として返すので、ここでは最初の印を読む
+ */
+export function seedDividerPosition(order: readonly string[]): SeedDividerPosition | null {
+  const at = order.indexOf(SEED_DIVIDER_MARK);
+  if (at < 0) return null;
+  const ids = (slice: readonly string[]) => slice.filter((line) => line !== SEED_DIVIDER_MARK);
+  return {
+    after: ids(order.slice(0, at)).at(-1) ?? null,
+    before: ids(order.slice(at + 1))[0] ?? null,
+  };
 }
 
 /**
@@ -57,7 +83,8 @@ export function parseSeedOrder(text: string): readonly string[] {
  * - `rank`・`startedAt`・`skipGates`・`branch`・`pr`・`created` などは書いてあっても読まない。
  *   着手は人が決め、起票の時刻は取り込んだ時刻にする
  * - 1 つでも読めないファイルがあれば、読めないファイルを理由付きで全部返す（呼び出し側は 1 枚も起票しない）。
- *   `order` に題材の無い ID や同じ ID が 2 度あるときも、`SEED_ORDER_FILE` の問題として返す
+ *   `order` に題材の無い ID や同じ ID が 2 度あるとき、区切り線の印が 2 つ以上あるときも、`SEED_ORDER_FILE` の問題として返す。
+ *   印の行は起票の順には効かない（区切り線を置くのは `ai-board store seed` だけ）
  *
  * 本文の `## レビュー` の判断はここでは見ない。新しいカードの本文に判断があれば、
  * 起票の口（`createCardCommand` → `planCardWrite`）が書かずに拒む。
@@ -101,7 +128,15 @@ function orderSeedCards(
   const seen = new Set<string>();
   const head: SeedCard[] = [];
 
+  if (order.filter((line) => line === SEED_DIVIDER_MARK).length > 1) {
+    problems.push({
+      file: SEED_ORDER_FILE,
+      reason: `区切り線の印（${SEED_DIVIDER_MARK}）が 2 つ以上あります。1 つだけ書いてください`,
+    });
+  }
+
   for (const id of order) {
+    if (id === SEED_DIVIDER_MARK) continue;
     if (seen.has(id)) {
       problems.push({ file: SEED_ORDER_FILE, reason: `${id} が 2 度書いてあります` });
       continue;

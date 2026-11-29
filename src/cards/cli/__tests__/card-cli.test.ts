@@ -711,6 +711,15 @@ describe('runCardCli seed', () => {
     expect(await deps.cards.cardRepository.findById('b' as CardId)).toBeNull();
   });
 
+  it('order.txt の区切り線の印は読み飛ばし、区切り線は動かさない（AI も使う口なので）', async () => {
+    seedFiles = ok([A, B]);
+    seedOrder = ok('a\n---\nb\n');
+
+    expect(await run(['seed', '--from', 'cards'])).toBe(0);
+    expect(stdout).toBe('a: 起票しました\nb: 起票しました\n');
+    expect(await deps.cards.ideaDividerRepository.get()).toBeNull();
+  });
+
   it('既にある ID は飛ばし、2 回目は置き場所にコミットしない', async () => {
     await seed('a', '## アイデア\n前からある');
     seedFiles = ok([A, B]);
