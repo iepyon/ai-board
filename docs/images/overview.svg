@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 610" width="960" height="610" role="img" aria-labelledby="title desc">
+  <title id="title">ai-board の全体構成</title>
+  <desc id="desc">GitHub の fork には、コードの main と、ボードのデータの ai-board-data の 2 本のブランチがあり、履歴は交わらない。手元の PC では、人がチャットで Claude Code に頼むか CLI を打つ。ai-board CLI は ai-board-data を fetch して読み、書き込みをコミットして push する。board-view は status の JSON を流し込んだ静的な board.html を .ai-board/local/ に書き出し、人はそれをブラウザで見るだけ。</desc>
+  <style>
+    :root {
+      --bg: #ffffff; --ink: #1f2328; --muted: #59636e; --frame: #d1d9e0; --frame-bg: #f6f8fa;
+      --main: #0969da; --main-bg: #ddf4ff; --data: #1a7f37; --data-bg: #dafbe1;
+      --box-bg: #ffffff; --local: #8250df; --local-bg: #fbefff; --arrow: #59636e;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0d1117; --ink: #e6edf3; --muted: #9198a1; --frame: #3d444d; --frame-bg: #151b23;
+        --main: #4493f8; --main-bg: #0c2d6b; --data: #3fb950; --data-bg: #0f3d1d;
+        --box-bg: #0d1117; --local: #ab7df8; --local-bg: #2e1a4f; --arrow: #9198a1;
+      }
+    }
+    text { font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", "Segoe UI", sans-serif; fill: var(--ink); }
+    .bg { fill: var(--bg); }
+    .frame { fill: var(--frame-bg); stroke: var(--frame); stroke-width: 1.5; }
+    .frame-title { font-size: 16px; font-weight: 700; }
+    .box { fill: var(--box-bg); stroke: var(--frame); stroke-width: 1.5; }
+    .main { fill: var(--main-bg); stroke: var(--main); stroke-width: 2; }
+    .data { fill: var(--data-bg); stroke: var(--data); stroke-width: 2; }
+    .local { fill: var(--local-bg); stroke: var(--local); stroke-width: 2; stroke-dasharray: 6 4; }
+    .t { font-size: 15px; font-weight: 700; }
+    .b { font-size: 13px; }
+    .s { font-size: 12px; fill: var(--muted); }
+    .code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .arrow { stroke: var(--arrow); stroke-width: 1.8; fill: none; }
+    .dashed { stroke-dasharray: 5 4; }
+    .head { fill: var(--arrow); }
+    .label { font-size: 12px; fill: var(--muted); }
+  </style>
+  <defs>
+    <marker id="end" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path class="head" d="M0,0 L10,5 L0,10 z"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="960" height="610"/>
+
+  <!-- GitHub の fork -->
+  <rect class="frame" x="20" y="20" width="920" height="170" rx="10"/>
+  <text class="frame-title" x="40" y="48">GitHub の自分の fork（origin）</text>
+
+  <rect class="main" x="60" y="62" width="360" height="110" rx="8"/>
+  <text class="t" x="80" y="88">main（コード）</text>
+  <text class="b" x="80" y="112">ai-board の CLI のコード</text>
+  <text class="b" x="80" y="132">計画ファイル（<tspan class="code">plan.md</tspan>）・PR</text>
+  <text class="s" x="80" y="156">機能修正の PR をマージしたときに変わる</text>
+
+  <text class="label" x="480" y="112" text-anchor="middle">履歴は</text>
+  <text class="label" x="480" y="130" text-anchor="middle">交わらない</text>
+
+  <rect class="data" x="540" y="62" width="360" height="110" rx="8"/>
+  <text class="t" x="560" y="88">ai-board-data（ボードのデータ）</text>
+  <text class="b" x="560" y="112">カード・並び順・判断の記録</text>
+  <text class="b code" x="560" y="132">board.yaml・order.yaml・cards/</text>
+  <text class="s" x="560" y="156">CLI が書き込むたびに自動で push される</text>
+
+  <!-- 手元の PC -->
+  <rect class="frame" x="20" y="250" width="920" height="340" rx="10"/>
+  <text class="frame-title" x="40" y="278">手元の PC</text>
+
+  <rect class="box" x="60" y="295" width="360" height="95" rx="8"/>
+  <text class="t" x="80" y="321">作業ツリー（main の clone）</text>
+  <text class="b code" x="80" y="345">src/・dist/cli.js・plan.md</text>
+  <text class="s" x="80" y="370">機能修正はここで書いて PR を出す</text>
+
+  <rect class="box" x="540" y="295" width="360" height="95" rx="8"/>
+  <text class="t" x="560" y="321">ai-board CLI（<tspan class="code">node dist/cli.js</tspan>）</text>
+  <text class="b code" x="560" y="345">card・decide・status・store</text>
+  <text class="s" x="560" y="370">ステージは main・PR・カードから導出する</text>
+
+  <rect class="box" x="60" y="455" width="120" height="110" rx="8"/>
+  <text class="t" x="120" y="490" text-anchor="middle">人</text>
+  <text class="s" x="120" y="518" text-anchor="middle">チャットで頼む</text>
+  <text class="s" x="120" y="538" text-anchor="middle">コマンドも打てる</text>
+
+  <rect class="box" x="220" y="455" width="250" height="110" rx="8"/>
+  <text class="t" x="238" y="481">Claude Code</text>
+  <text class="b" x="238" y="505">スキル</text>
+  <text class="s code" x="238" y="527">board-view・board-decide</text>
+  <text class="s code" x="238" y="547">board-loop</text>
+
+  <rect class="local" x="540" y="455" width="220" height="110" rx="8"/>
+  <text class="t code" x="558" y="481">.ai-board/local/</text>
+  <text class="s" x="558" y="501">git に載せない・共有しない</text>
+  <text class="b" x="558" y="525"><tspan class="code">board.html</tspan>（静的なページ）</text>
+  <text class="s" x="558" y="547">PR の控え・ループの記録</text>
+
+  <rect class="box" x="800" y="455" width="110" height="110" rx="8"/>
+  <text class="t" x="855" y="490" text-anchor="middle">ブラウザ</text>
+  <text class="s" x="855" y="518" text-anchor="middle">見るだけ</text>
+  <text class="s" x="855" y="538" text-anchor="middle">頼んだ時点の写し</text>
+
+  <!-- 作業ツリー ⇄ main -->
+  <line class="arrow" x1="240" y1="293" x2="240" y2="174" marker-start="url(#end)" marker-end="url(#end)"/>
+  <text class="label" x="250" y="218">clone・pull</text>
+  <text class="label" x="250" y="236">push・PR・マージ</text>
+
+  <!-- CLI ⇄ ai-board-data -->
+  <line class="arrow" x1="720" y1="293" x2="720" y2="174" marker-start="url(#end)" marker-end="url(#end)"/>
+  <text class="label" x="730" y="218">fetch して読む</text>
+  <text class="label" x="730" y="236">書き込みはコミットして push</text>
+
+  <!-- CLI → main・PR（読むだけ） -->
+  <line class="arrow dashed" x1="560" y1="293" x2="425" y2="176" marker-end="url(#end)"/>
+  <text class="label" x="515" y="224">main の計画と</text>
+  <text class="label" x="515" y="242">PR（gh api）を読む</text>
+
+  <!-- 人 → Claude Code -->
+  <line class="arrow" x1="182" y1="510" x2="218" y2="510" marker-end="url(#end)"/>
+
+  <!-- Claude Code → CLI -->
+  <line class="arrow" x1="470" y1="470" x2="556" y2="393" marker-end="url(#end)"/>
+  <text class="label" x="498" y="425" text-anchor="end">CLI を呼ぶ</text>
+
+  <!-- CLI → board.html -->
+  <line class="arrow" x1="650" y1="392" x2="650" y2="453" marker-end="url(#end)"/>
+  <text class="label" x="660" y="417">status の JSON を</text>
+  <text class="label" x="660" y="435">流し込んで書き出す</text>
+
+  <!-- board.html → ブラウザ -->
+  <line class="arrow" x1="762" y1="510" x2="798" y2="510" marker-end="url(#end)"/>
+</svg>

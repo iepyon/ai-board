@@ -8,6 +8,12 @@
 
 ## 全体像: 2 種類のものが別々に動く
 
+![ai-board の全体構成。GitHub の fork にコードの main とボードのデータの ai-board-data があり、手元の CLI が ai-board-data を読み書きし、board-view が静的な board.html を書き出してブラウザで見る](images/overview.svg)
+
+上が GitHub の fork、下が手元の PC です。
+人はチャットで Claude Code に頼むか、`ai-board` の CLI を直接打ちます。カードを読み書きするのは CLI だけで、書き込みは `ai-board-data` へ自動で push されます。
+「ボードを見せて」で作られる `board.html` は、その時点の状態を埋め込んだ静的なページです。手元の `.ai-board/local/` に置かれ、git には載りません。ページからは何も書けません。
+
 fork の中で、次の 2 つが **別のブランチ** にあります。履歴は交わりません。
 
 |                    | 置き場所        | 中身                                                    | 変わるとき                                                            |
