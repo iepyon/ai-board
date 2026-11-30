@@ -16,3 +16,6 @@ coverage/
 /.ai-board/cache/
 /.ai-board/data.lock
 /.ai-board/data-mode.yaml
+
+# 各自の設定。.ai-board/config.yaml.sample から写して github.repository を書き換える。上流の取り込みとぶつからないよう git に載せない
+/.ai-board/config.yaml

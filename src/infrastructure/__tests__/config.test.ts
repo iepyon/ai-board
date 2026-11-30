@@ -39,6 +39,35 @@ describe('loadConfig', () => {
     expect(loadConfig(root).forge).toBeNull();
   });
 
+  it('config.yaml.sample だけがあれば、写し忘れとして写すコマンドを警告し、連携を無効にする', async () => {
+    const dir = path.join(root, '.ai-board');
+    await fs.mkdir(dir, { recursive: true });
+    await fs.writeFile(path.join(dir, 'config.yaml.sample'), githubYaml, 'utf-8');
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+
+    try {
+      expect(loadConfig(root, {}).forge).toBeNull();
+      expect(warn).toHaveBeenCalledWith(
+        expect.stringContaining('cp .ai-board/config.yaml.sample .ai-board/config.yaml')
+      );
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
+  it('config.yaml があれば、sample があっても警告しない', async () => {
+    await writeConfig(githubYaml);
+    await fs.writeFile(path.join(root, '.ai-board', 'config.yaml.sample'), githubYaml, 'utf-8');
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+
+    try {
+      loadConfig(root, {});
+      expect(warn).not.toHaveBeenCalled();
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
   it('取得先のセクションが無ければ無効にする', async () => {
     await writeConfig('# 空の設定\n');
 
@@ -124,11 +153,22 @@ describe('ワークツリーでの置き場所', () => {
     expect(paths.sharedBoardDir).toBe(path.join(root, '.ai-board'));
   });
 
-  it('リンクされたワークツリーでは、git に載せたワークツリー自身の config.yaml を読む', async () => {
-    await writeConfig('github:\n  repository: main/checkout\n');
+  it('リンクされたワークツリーでは、git に載らないメインのチェックアウトの config.yaml を読む', async () => {
+    await writeConfig(githubYaml);
+    const tree = await makeLinkedWorktree('feature');
+
+    expect(loadConfig(tree).forge).toEqual({ kind: 'github', owner: 'iepyon', repo: 'ai-board' });
+  });
+
+  it('リンクされたワークツリーに config.yaml があっても、メインのチェックアウトのものを読む', async () => {
+    await writeConfig(githubYaml);
     const tree = await makeLinkedWorktree('feature');
     await fs.mkdir(path.join(tree, '.ai-board'), { recursive: true });
-    await fs.writeFile(path.join(tree, '.ai-board', 'config.yaml'), githubYaml, 'utf-8');
+    await fs.writeFile(
+      path.join(tree, '.ai-board', 'config.yaml'),
+      'github:\n  repository: worktree/own\n',
+      'utf-8'
+    );
 
     expect(loadConfig(tree).forge).toEqual({ kind: 'github', owner: 'iepyon', repo: 'ai-board' });
   });
