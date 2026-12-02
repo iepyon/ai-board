@@ -1,6 +1,6 @@
 ---
 id: restore-ci
-title: ユーザは、外した CI を戻し、PR ごとに品質ゲートとカバレッジを自動で確かめたい
+title: 開発者と AI エージェントは、外した CI を戻し、PR ごとに品質ゲートとカバレッジを自動で確かめたい
 category: harness
 ---
 
