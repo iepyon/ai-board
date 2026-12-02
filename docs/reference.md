@@ -242,7 +242,7 @@ git merge --no-ff <branch> && git push           # マージして置き場所�
 
 ## GitHub との接続
 
-設定は git に載せた `.ai-board/config.yaml`（`github.repository` と `store`）から読む。fork したら `github.repository` を自分のものに書き換える。カードの置き場所は既定で `origin` の `ai-board-data`（専用の孤立ブランチ）なので、fork の中に作られ、コードの `main` とは履歴が交わらない。
+設定は `.ai-board/config.yaml`（`github.repository` と `store`）から読む。このファイルは git に載せず、各自が git に載せたひな形 `config.yaml.sample` から写して `github.repository` を自分の fork に書き換える（上流のコードを取り込んでもぶつからず、`main` へのコミットも要らない）。リンクされたワークツリーでも、メインのチェックアウトのものを読む。無いのに sample があれば、写すコマンドを添えて警告し、連携しないで動く。カードの置き場所は既定で `origin` の `ai-board-data`（専用の孤立ブランチ）なので、fork の中に作られ、コードの `main` とは履歴が交わらない。
 アクセストークンは受け取らず、問い合わせは `gh api` で行う（認証は `gh auth login` に委ねる）。
 使えないときは連携が無効になり、理由が `status` の「GitHub:」の行に出る。使えないあいだも、マージ済みの PR は手元の控えで出る（リンクと Ready・マージの時刻、区間の時間）。マージ前の PR は出さず、次の一手と判断も止まる。問い合わせるのは `branch` か `pr` のあるカードだけで、中止のカードの PR は一度控えを取った後は引き直さない。
 

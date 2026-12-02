@@ -10,7 +10,10 @@ import { isRemoteName } from './git-document-store.js';
 // ============================================================
 
 export const BOARD_DIR = '.ai-board';
+/** 各自の設定。git に載せず、`CONFIG_SAMPLE_FILE` から写す */
 export const CONFIG_FILE = 'config.yaml';
+/** git に載せる設定のひな形。fork したらこれを `CONFIG_FILE` へ写して書き換える */
+export const CONFIG_SAMPLE_FILE = 'config.yaml.sample';
 /** git に載せない各自のファイル（PR の控え・ループの記録・ロック・ボードの HTML）を置くディレクトリ（`sharedBoardDir` の下） */
 export const LOCAL_DIR = 'local';
 /**
@@ -180,19 +183,28 @@ function resolveSharedBoardDir(root: string, boardDir: string): string {
 /**
  * 設定を読み込む。
  *
- * config.yaml は git に載せた `.ai-board/config.yaml`（`boardDir`）から読む。clone した時点で揃い、
- * fork では `github.repository` を書き換える。置き場所は書かなければ `origin` の `ai-board-data`。
+ * config.yaml は git に載せず、各自が git に載せた `config.yaml.sample` から写して `github.repository` を書き換える。
+ * 上流のコードを取り込んでも fork の設定とぶつからず、`main` へのコミットも要らないようにするためである。
+ * git に載らないので、リンクされたワークツリーには無い。手元のファイルと同じく、
+ * メインのチェックアウトの `.ai-board/config.yaml`（`sharedBoardDir`）から読む。
+ * 置き場所は書かなければ `origin` の `ai-board-data`。
  *
  * 設定ファイルが無い、取得先のセクションが無いのいずれの場合も
- * 連携は無効になるだけでエラーにはしない。
+ * 連携は無効になるだけでエラーにはしない。ただし sample があるのに config.yaml が無いのは写し忘れなので、警告する。
  */
 export function loadConfig(root: string, env: NodeJS.ProcessEnv = process.env): AppConfig {
   const paths = resolvePaths(root, env);
-  const configPath = path.join(paths.boardDir, CONFIG_FILE);
+  const configPath = path.join(paths.sharedBoardDir, CONFIG_FILE);
 
   let raw: unknown = {};
   if (fs.existsSync(configPath)) {
     raw = parseYaml(fs.readFileSync(configPath, 'utf-8')) ?? {};
+  } else if (fs.existsSync(path.join(paths.sharedBoardDir, CONFIG_SAMPLE_FILE))) {
+    console.warn(
+      `[ai-board] ${configPath} がありません。GitHub とは連携しないで動きます。` +
+        `cp ${BOARD_DIR}/${CONFIG_SAMPLE_FILE} ${BOARD_DIR}/${CONFIG_FILE} で写し、github.repository を自分の fork にしてください` +
+        `（連携しないなら github: の無い ${CONFIG_FILE} を置けば、この警告は消えます）`
+    );
   }
 
   const parsed = ConfigFileSchema.safeParse(raw);

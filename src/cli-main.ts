@@ -197,7 +197,7 @@ const PR_TIMEOUT_MS = 60_000;
 /**
  * `pr` サブコマンド。手順書の `gh pr` を、REST（`gh api`）で置き換える。カードには書かない。
  *
- * `config.yaml` は git に載せた `.ai-board/config.yaml` から読む。
+ * `config.yaml` はメインのチェックアウトの `.ai-board/config.yaml`（git に載せず、sample から写す）から読む。
  */
 async function runPr(argv: readonly string[]): Promise<number> {
   const { root, rest } = extractRoot(argv);

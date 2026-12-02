@@ -74,20 +74,19 @@ npm run build
 
 ### 接続先を書く
 
-git に載っている `.ai-board/config.yaml` の `github.repository` を、自分の fork に書き換えて main に入れる。
-PR を問い合わせる先になる。
+git に載っているひな形 `.ai-board/config.yaml.sample` を `.ai-board/config.yaml` へ写し、`github.repository` を自分の fork に書き換える。
+PR を問い合わせる先になる。`config.yaml` は各自のファイルで git に載せないので、コミットも push も要らない（上流のコードを取り込んでもぶつからない）。
 カードの置き場所は `store.remote` / `store.branch`（既定は `origin` の `ai-board-data`。コードの `main` とは履歴が交わらない専用のブランチ）で、ふつうは書き換えない。
 
-> .ai-board/config.yaml の repository を <you>/ai-board にして、main にコミットして
+> config.yaml を sample から写して、repository を `<you>/ai-board` にして
 
 ```bash
-git add .ai-board/config.yaml
-git commit -m 'chore: github.repository を自分の fork にする'
-git push origin main
+cp .ai-board/config.yaml.sample .ai-board/config.yaml
+# エディタで開き、repository: '<you>/ai-board' の <you> を自分のアカウント名にする
 ```
 
-Claude の許可ルールは Bash からの `main` への push を止めている（`.claude/settings.json`。[リファレンス](docs/reference.md#ループの許可ルール)）。
-書き換えとコミットはチャットで頼めるが、`git push origin main` は自分の端末で打つ。
+`config.yaml` は PC ごとに写す。上流の取り込みや `git pull` で消えたら（前の版は git に載せていた）、写し直す。
+無いまま CLI を動かすと、写すコマンドを添えた警告を出し、GitHub と連携しないで動く。
 
 ### カードの置き場所を作る
 
