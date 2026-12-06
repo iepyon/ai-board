@@ -17,5 +17,5 @@ decision-notify
 board-view-relative-time
 refactor-cli-usecase-entry
 status-stage-counts
-web-readonly-viewer
+web-app
 new-review
