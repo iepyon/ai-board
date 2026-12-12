@@ -23,7 +23,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - 実装の細部: 各モジュールの先頭と関数の docstring
 - 仕様: `docs/specs/*/spec.md`、PR レビューだけに効く指示: `REVIEW.md`
 - 設計判断の理由と捨てた代案: `docs/adr/`（ADR。不変条件を外したくなったら先に読む。書くときは `adr` のスキル）
-- ループの手順: `.claude/skills/board-loop/SKILL.md`（手ごとの手順は隣の `plan.md` / `implement.md` / `fix-pr.md`、共通の決まりは `rules.md`）
+- ループの手順: `.claude/skills/board-loop/SKILL.md`（手ごとの手順は隣の `plan.md` / `implement.md` / `fix-pr.md`、共通の決まりは `rules.md`）。
+  手順書には境界と導出の入力の形だけを書き、やり方はモデルに任せる（[ADR 0023](docs/adr/0023-manuals-boundaries-only.md)）
 - ボードを 1 枚のページで見せる: `.claude/skills/board-view/SKILL.md`（ひな形 `template.html` に `render.mjs` で `status --json --active` を流し込む）
 
 ## 品質ゲート
