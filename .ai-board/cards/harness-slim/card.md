@@ -4,7 +4,7 @@ title: AI エージェントは、Opus 5.5 を前提に、手順書から要ら�
 created: '2026-12-12T12:31:49.632Z'
 skipGates: []
 branch: harness-slim
-pr: null
+pr: 130
 category: harness
 ---
 
