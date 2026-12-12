@@ -3,7 +3,7 @@ id: harness-slim
 title: AI エージェントは、Opus 5.5 を前提に、手順書から要らない細則と名残を外し、境界と導出の入力だけを読みたい
 created: '2026-12-12T12:31:49.632Z'
 skipGates: []
-branch: null
+branch: harness-slim
 pr: null
 category: harness
 ---
