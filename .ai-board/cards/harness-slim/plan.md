@@ -125,11 +125,11 @@ ADR 0011 自身が「分けた理由は今のモデルではほとんど効か�
 
 ### 3. 手順書を薄くする
 
-- [ ] `SKILL.md`: description・冒頭の経緯・止まる条件を縮める
-- [ ] `plan.md`: 書式の説明を骨組みに、提出前の自己点検を外す、revise-plan の名残を外す
-- [ ] `implement.md`: 2.1 の 1・2・4・5 の 1 と手の終わりを縮め、未設定のボードの分岐を参照にする
-- [ ] `fix-pr.md`: 手の終わりとハードルールを縮める
-- [ ] `impl-step.ts`・`status-describe.ts` の docstring の参照先が今の手順書の見出しと合うか確かめる
+- [x] `SKILL.md`: description・冒頭の経緯・止まる条件を縮める
+- [x] `plan.md`: 書式の説明を骨組みに、提出前の自己点検を外す、revise-plan の名残を外す
+- [x] `implement.md`: 2.1 の 1・2・4・5 の 1 と手の終わりを縮め、未設定のボードの分岐を参照にする
+- [x] `fix-pr.md`: 手の終わりとハードルールを縮める
+- [x] `impl-step.ts`・`status-describe.ts` の docstring の参照先が今の手順書の見出しと合うか確かめる
 
 ### 4. 記録を合わせる
 
