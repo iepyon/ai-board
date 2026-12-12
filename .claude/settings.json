@@ -83,8 +83,6 @@
       "Bash(git * push * --mirror)",
       "Bash(git push * --mirror *)",
       "Bash(git * push * --mirror *)",
-      "Bash(sqlite3)",
-      "Bash(sqlite3 *)",
       "Edit(/.claude/settings*.json)"
     ]
   }
